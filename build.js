@@ -165,14 +165,17 @@ function renderGroups(tools) {
 }
 
 function renderHomeFooter(data) {
+  // 页尾内容由 assets/site-shared.js 统一渲染，这里只生成无 JS 时的兜底内容
   const footer = data.footer || {};
   const email = footer.email || '';
   const blogUrl = footer.blogUrl || '';
   return [
-    '      <div>博客在 <a href="' + escapeHtml(blogUrl) + '">' + escapeHtml(footer.blogText || '') + '</a>，' + escapeHtml(footer.blogNote || '') + '</div>',
-    '      <div>有问题发邮件：<a href="mailto:' + escapeHtml(email) + '">' + escapeHtml(email) + '</a></div>',
-    '      <div class="footer-links"><a href="/about/">关于本站</a> · <a href="/privacy/">隐私政策</a> · <a href="/contact/">联系我们</a></div>',
-    '      <a class="btn" href="' + escapeHtml(blogUrl) + '">' + escapeHtml(footer.buttonText || '去博客看看') + '</a>'
+    '      <div data-site-footer="home">',
+    '        <div>博客在 <a href="' + escapeHtml(blogUrl) + '">' + escapeHtml(footer.blogText || '') + '</a>，' + escapeHtml(footer.blogNote || '') + '</div>',
+    '        <div>有问题发邮件：<a href="mailto:' + escapeHtml(email) + '">' + escapeHtml(email) + '</a></div>',
+    '        <div class="footer-links"><a href="/about/">关于本站</a> · <a href="/privacy/">隐私政策</a> · <a href="/contact/">联系我们</a></div>',
+    '        <a class="btn" href="' + escapeHtml(blogUrl) + '">' + escapeHtml(footer.buttonText || '去博客看看') + '</a>',
+    '      </div>'
   ].join('\n');
 }
 
@@ -399,7 +402,8 @@ function insertBeforeFooter(html, block, start, end, file) {
 }
 
 function addFooterLinks(html, file) {
-  const block = '<br><a href="/about/">关于</a> · <a href="/privacy/">隐私政策</a> · <a href="/contact/">联系</a>';
+  // 页尾由 assets/site-shared.js 渲染，这里保留占位和兜底内容
+  const block = '<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>';
   if (html.indexOf('<!-- FOOTER-LINKS:START -->') !== -1) {
     return replaceBlock(html, '<!-- FOOTER-LINKS:START -->', '<!-- FOOTER-LINKS:END -->', block, file);
   }
@@ -465,7 +469,7 @@ function renderSitemap(data) {
     const slug = slugOf(tool.link);
     urls.push({
       loc: absUrl(tool.link),
-      changefreq: (slug === 'domain-price' || slug === 'domain-coupons') ? 'weekly' : 'monthly',
+      changefreq: slug === 'domain-price' ? 'weekly' : 'monthly',
       priority: '0.8'
     });
   });

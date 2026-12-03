@@ -1,0 +1,1216 @@
+/**
+ * 域名注册价格比价页逻辑
+ * 依赖：coupons.js 提供优惠码数据（window.DOMAIN_COUPONS）
+ *       registrars.js 提供注册商全量列表（window.DOMAIN_REGISTRARS）
+ *       ../assets/nazhumi-backup.js 在接口失败时懒加载
+ */
+(function () {
+  'use strict';
+
+  // ==================== 常量与状态 ====================
+  const API_BASE = 'https://www.nazhumi.com/api/v1';
+  const HOT_TLDS = ['com', 'net', 'org', 'io', 'cc', 'me'];
+  const CACHE_TTL = 5 * 60 * 1000; // 5 分钟
+  const COUPON_PAGE_SIZE = 15; // 优惠码列表每页条数
+  let couponPage = 1;
+
+  // 本地优惠码平台名 -> 哪煮米注册商 slug；本地码在券弹窗里一起展示
+  const COUPON_PLATFORM_SLUGS = {
+    'Spaceship': 'spaceship', 'Namecheap': 'namecheap', 'Porkbun': 'porkbun',
+    'Dynadot': 'dynadot', 'Name.com': 'namecom', 'NameSilo': 'namesilo',
+    'GoDaddy': 'godaddy', 'Wix': 'wix', 'Network Solutions': 'networksolutions',
+    'Hostinger': 'hostinger',
+    '阿里云万网': 'aliyun'
+  };
+  // 哪煮米收录的全部注册商（slug 与接口对齐）。平台筛选用全量，不受优惠码收录范围限制。
+  // 注册商全量列表在 registrars.js 里维护（window.DOMAIN_REGISTRARS）
+  const REGISTRARS_DATA = window.DOMAIN_REGISTRARS || { cn: [], other: [] };
+  const REGISTRARS_CN = REGISTRARS_DATA.cn || [];
+  const REGISTRARS_OTHER = REGISTRARS_DATA.other || [];
+
+  const LOCAL_COUPONS = Array.isArray(window.DOMAIN_COUPONS) ? window.DOMAIN_COUPONS : [];
+  const ORDER_TO_TYPE = { register: '注册', renew: '续费', transfer: '转入' };
+
+  // 国家 → 注册商 slug：中国用全量国内列表，其他国家用优惠码里标注过的国家反推
+  // 这样「筛国家」是按注册商归属收窄，而不是按「有没有收录优惠码」收窄
+  // 下拉目前只开放「全球 / 中国」，其他国家映射保留备用
+  const COUNTRY_SLUGS = { '中国': REGISTRARS_CN.map((item) => item[0]) };
+  LOCAL_COUPONS.forEach((c) => {
+    const slug = COUPON_PLATFORM_SLUGS[c.platform];
+    if (!slug || !c.country) return;
+    if (!COUNTRY_SLUGS[c.country]) COUNTRY_SLUGS[c.country] = [];
+    if (COUNTRY_SLUGS[c.country].indexOf(slug) === -1) COUNTRY_SLUGS[c.country].push(slug);
+  });
+
+  const cache = new Map();        // URL -> { data, timestamp }
+  const promoCache = new Map();   // registrar|domain|order -> Promise<data>
+
+  let queryToken = 0;             // 防止旧请求覆盖新结果
+  let loadingDomain = null;       // 当前正在查询的后缀
+  let currentDomain = '';         // 当前展示结果的后缀
+  let currentData = null;         // 当前结果的 data 对象
+  let currentSortOrder = 'register';
+
+  // ==================== DOM 引用 ====================
+  const $ = (id) => document.getElementById(id);
+  const searchInput = $('searchInput');
+  const searchBtn = $('searchBtn');
+  const inputHint = $('inputHint');
+  const hotSection = $('hotSection');
+  const hotBody = $('hotBody');
+  const hotError = $('hotError');
+  const resultSection = $('resultSection');
+  const resultTitle = $('resultTitle');
+  const backToHotBtn = $('backToHotBtn');
+  const sortButtons = $('sortButtons');
+  const resultLoading = $('resultLoading');
+  const tableWrapper = $('tableWrapper');
+  const resultBody = $('resultBody');
+  const resultEmpty = $('resultEmpty');
+  const couponSection = $('couponSection');
+  const promoModal = $('promoModal');
+  const modalOverlay = $('modalOverlay');
+  const modalTitle = $('modalTitle');
+  const modalClose = $('modalClose');
+  const modalBody = $('modalBody');
+  const copyToast = $('copyToast');
+
+  // ==================== 工具函数 ====================
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatNum(val) {
+    if (val === 'n/a' || val == null) return '';
+    const num = Number(val);
+    if (isNaN(num)) return String(val);
+    return num.toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  }
+
+  function isNA(val) {
+    return val === 'n/a' || val == null;
+  }
+
+  function toNumber(val) {
+    if (isNA(val)) return Infinity;
+    const n = Number(val);
+    return isNaN(n) ? Infinity : n;
+  }
+
+  function orderLabel(order) {
+    return { register: '注册', renew: '续费', transfer: '转入' }[order] || order;
+  }
+
+  function showToast(msg) {
+    copyToast.textContent = msg;
+    copyToast.classList.add('show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => copyToast.classList.remove('show'), 1800);
+  }
+
+  // ==================== 网络与缓存（含离线备份回退） ====================
+  let backupPromise = null;
+  let usingBackup = false;
+
+  // 按需加载本地备份，只在接口失败时才引入，避免拖慢正常访问
+  function loadBackup() {
+    if (backupPromise) return backupPromise;
+    backupPromise = new Promise((resolve) => {
+      if (window.NAZHUMI_BACKUP) { resolve(window.NAZHUMI_BACKUP); return; }
+      const s = document.createElement('script');
+      s.src = '../assets/nazhumi-backup.js';
+      s.onload = () => resolve(window.NAZHUMI_BACKUP || null);
+      s.onerror = () => resolve(null);
+      document.head.appendChild(s);
+    });
+    return backupPromise;
+  }
+
+  function showOfflineBanner() {
+    usingBackup = true;
+    const banner = $('offlineBanner');
+    if (banner) banner.style.display = 'block';
+  }
+
+  // 从备份里找与请求 URL 对应的数据，包装成接口原样结构
+  async function fromBackup(url) {
+    const backup = await loadBackup();
+    if (!backup || !backup.tlds) return null;
+    let tld = '';
+    let re = /[?&]domain=([^&]+)/.exec(url);
+    if (re) {
+      try { tld = decodeURIComponent(re[1]); } catch (e) { tld = re[1]; }
+    }
+    if (!tld || !backup.tlds[tld]) return null;
+    showOfflineBanner();
+    return {
+      code: 100,
+      data: Object.assign({}, backup.tlds[tld], { domain: tld, order: 'register' })
+    };
+  }
+
+  async function fetchJson(url) {
+    const hit = cache.get(url);
+    if (hit && Date.now() - hit.timestamp < CACHE_TTL) {
+      return hit.data;
+    }
+    if (hit) cache.delete(url);
+
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('网络请求失败（HTTP ' + res.status + '）');
+      const json = await res.json();
+      if (json.code !== 100) throw new Error(json.msg || '接口返回错误（code=' + json.code + '）');
+
+      cache.set(url, { data: json, timestamp: Date.now() });
+      return json;
+    } catch (err) {
+      // 接口不可用时回退到本地备份
+      const backup = await fromBackup(url);
+      if (backup) {
+        cache.set(url, { data: backup, timestamp: Date.now() });
+        return backup;
+      }
+      throw err;
+    }
+  }
+
+  // ==================== 热门榜单 ====================
+  async function loadHotTlds() {
+    hotBody.innerHTML = '';
+    hotError.style.display = 'none';
+
+    let successCount = 0;
+    const tasks = HOT_TLDS.map((tld) => loadOneHotTld(tld).then(
+      () => { successCount++; },
+      () => {}
+    ));
+    await Promise.allSettled(tasks);
+
+    if (successCount === 0) {
+      hotError.textContent = '热门后缀暂时无法加载，请稍后刷新重试。';
+      hotError.style.display = 'block';
+    }
+  }
+
+  async function loadOneHotTld(tld) {
+    const tr = document.createElement('tr');
+    tr.dataset.tld = tld;
+    tr.title = '点击查询 .' + tld + ' 的报价';
+    tr.innerHTML = '<td class="hot-tld">.' + escapeHtml(tld) + '</td>' +
+      '<td class="na" colspan="3">加载中…</td>';
+    hotBody.appendChild(tr);
+
+    try {
+      const url = API_BASE + '?domain=' + encodeURIComponent(tld) + '&order=register';
+      const json = await fetchJson(url);
+      const list = (json.data && json.data.price) ? json.data.price : [];
+
+      if (!list.length) {
+        tr.innerHTML = '<td class="hot-tld">.' + escapeHtml(tld) + '</td>' +
+          '<td class="na" colspan="3">暂无数据</td>';
+        return;
+      }
+
+      tr.innerHTML = '<td class="hot-tld">.' + escapeHtml(tld) + '</td>' +
+        renderHotCell(findMinRow(list, 'register_eff_cny')) +
+        renderHotCell(findMinRow(list, 'renew_eff_cny')) +
+        renderHotCell(findMinRow(list, 'transfer_eff_cny'));
+    } catch (e) {
+      tr.innerHTML = '<td class="hot-tld">.' + escapeHtml(tld) + '</td>' +
+        '<td class="na" colspan="3">暂无数据</td>';
+    }
+  }
+
+  function findMinRow(list, field) {
+    let min = Infinity;
+    let row = null;
+    for (const item of list) {
+      const val = item[field];
+      if (isNA(val)) continue;
+      const num = Number(val);
+      if (!isNaN(num) && num < min) {
+        min = num;
+        row = item;
+      }
+    }
+    return row ? { value: min, registrar: row.registrarname || row.registrar || '' } : null;
+  }
+
+  function renderHotCell(minInfo) {
+    if (!minInfo) return '<td class="na">暂无</td>';
+    return '<td class="price-cell"><span class="eff-price">¥' + formatNum(minInfo.value) +
+      '</span><span class="hot-registrar">' + escapeHtml(minInfo.registrar) + '</span></td>';
+  }
+
+  // ==================== 查询结果 ====================
+  function setInputHint(msg) {
+    inputHint.textContent = msg || '';
+  }
+
+  function sanitizeDomain(raw) {
+    let s = String(raw || '').trim();
+    s = s.replace(/^\.+/, ''); // 去掉开头的点
+    return s;
+  }
+
+  function isUrlLike(s) {
+    return /:\/\//.test(s) || s.indexOf('/') !== -1;
+  }
+
+  function isMeaningless(s) {
+    // 去掉点和空白后为空，视为无意义输入
+    return s.replace(/[.\s]/g, '') === '';
+  }
+
+  async function performSearch(rawDomain) {
+    const domain = sanitizeDomain(rawDomain);
+
+    if (!domain || isMeaningless(domain)) {
+      setInputHint('请输入域名后缀，如 com / co.uk / 中国。');
+      return;
+    }
+    if (isUrlLike(domain)) {
+      setInputHint('请输入后缀（如 com / co.uk / 中国），不要输入完整网址。');
+      return;
+    }
+
+    // 明显是完整域名时给出提示（但不确定时仍按原样请求，空结果再友好提示）
+    if (domain.indexOf('.') !== -1 && domain.split('.').length >= 2) {
+      const parts = domain.split('.');
+      const last = parts[parts.length - 1];
+      // 粗略判断：如果包含点且最后一段看起来像常见后缀，提示用户可能输入了完整域名
+      if (/^[a-z]{2,}$/i.test(last) && parts.length >= 2 && parts[0].length > 0) {
+        // 不强制拦截，仅在无结果时提示；这里不提前返回，避免误伤 co.uk 等多级后缀
+      }
+    }
+
+    if (loadingDomain === domain) return; // 同一后缀查询进行中，不重复发起
+
+    const token = ++queryToken;
+    loadingDomain = domain;
+    setInputHint('');
+
+    // 切换界面：查价模式下只留比价，优惠码列表先收起来
+    hotSection.style.display = 'none';
+    couponSection.style.display = 'none';
+    resultSection.style.display = 'block';
+    resultTitle.textContent = '.' + domain + ' 的报价';
+    resultBody.innerHTML = '';
+    resultEmpty.style.display = 'none';
+    tableWrapper.style.display = 'none';
+    resultLoading.style.display = 'block';
+    searchBtn.disabled = true;
+
+    try {
+      const url = API_BASE + '?domain=' + encodeURIComponent(domain) + '&order=register';
+      const json = await fetchJson(url);
+
+      if (token !== queryToken) return; // 旧请求，忽略
+
+      const data = json.data || {};
+      const list = data.price || [];
+
+      if (!list.length) {
+        resultLoading.style.display = 'none';
+        resultEmpty.textContent = '没有找到 .' + domain + ' 的报价，请检查后缀是否输入正确。';
+        if (domain.indexOf('.') !== -1) {
+          resultEmpty.textContent += ' 如果您输入的是完整域名，请只输入后缀部分（如 com / co.uk）。';
+        }
+        resultEmpty.style.display = 'block';
+        return;
+      }
+
+      currentDomain = domain;
+      currentData = data;
+      currentSortOrder = 'register';
+      updateSortButtons();
+      renderResultTable();
+      updateLinkHint(getActiveSlugs());
+    } catch (e) {
+      if (token !== queryToken) return;
+      resultLoading.style.display = 'none';
+      resultEmpty.textContent = '查询失败：' + (e.message || '网络异常，请稍后重试。');
+      resultEmpty.style.display = 'block';
+    } finally {
+      if (token === queryToken) {
+        loadingDomain = null;
+        resultLoading.style.display = 'none';
+        searchBtn.disabled = false;
+      }
+    }
+  }
+
+  function updateSortButtons() {
+    const btns = sortButtons.querySelectorAll('button');
+    btns.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.order === currentSortOrder);
+    });
+  }
+
+  function renderResultTable() {
+    if (!currentData || !currentData.price) return;
+
+    let list = currentData.price.slice();
+    // 与优惠码筛选联动：只显示命中码所在的注册商
+    const slugs = getActiveSlugs();
+    if (slugs) {
+      list = list.filter((r) => !!slugs[r.registrar]);
+    }
+    const field = currentSortOrder + '_eff_cny';
+
+    list.sort((a, b) => {
+      const aVal = toNumber(a[field]);
+      const bVal = toNumber(b[field]);
+      if (aVal !== bVal) return aVal - bVal;
+      return String(a.registrar || '').localeCompare(String(b.registrar || ''));
+    });
+
+    const rows = list.map((row) => {
+      const registrarName = row.registrarname || row.registrar || '未知';
+      const web = row.registrarweb || '';
+      const nameHtml = web
+        ? '<a href="' + escapeHtml(web) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(registrarName) + '</a>'
+        : escapeHtml(registrarName);
+
+      const regCell = renderPriceCell(row, 'register');
+      const renewCell = renderPriceCell(row, 'renew');
+      const transCell = renderPriceCell(row, 'transfer');
+      const updated = row.updatedtime ? escapeHtml(row.updatedtime) : '—';
+
+      return '<tr>' +
+        '<td class="registrar-cell">' + nameHtml + '</td>' +
+        regCell +
+        renewCell +
+        transCell +
+        '<td class="updated-cell">' + updated + '</td>' +
+        '</tr>';
+    });
+
+    resultBody.innerHTML = rows.join('');
+    if (list.length) {
+      tableWrapper.style.display = '';
+      resultEmpty.style.display = 'none';
+    } else {
+      tableWrapper.style.display = 'none';
+      resultEmpty.textContent = '当前筛选条件下，这些注册商在 .' + currentDomain + ' 没有报价；平台改回「全部平台」、国家改回「全球」即可看全部。';
+      resultEmpty.style.display = 'block';
+    }
+    resultLoading.style.display = 'none';
+
+    // 绑定券按钮（事件委托）
+    resultBody.querySelectorAll('.promo-btn').forEach((btn) => {
+      btn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const registrar = btn.dataset.registrar;
+        const domain = btn.dataset.domain;
+        const order = btn.dataset.order;
+        openPromoModal(registrar, domain, order);
+      });
+    });
+  }
+
+  function renderPriceCell(row, type) {
+    const effField = type + '_eff_cny';
+    const cnyField = type + '_cny';
+    const origField = type;
+    const effVal = row[effField];
+    const cnyVal = row[cnyField];
+    const origVal = row[origField];
+    const sign = row.currencysign || '';
+
+    if (isNA(effVal)) {
+      return '<td class="price-cell"><span class="na">不适用</span></td>';
+    }
+
+    let html = '<span class="eff-price">¥ ' + formatNum(effVal) + '</span>';
+
+    // 标准价对照
+    if (!isNA(cnyVal)) {
+      html += '<span class="orig-price">原价 ¥ ' + formatNum(cnyVal) + '</span>';
+    }
+
+    // 原币种对照
+    if (!isNA(origVal)) {
+      html += '<span class="orig-currency">' + escapeHtml(sign) + formatNum(origVal) + '</span>';
+    }
+
+    // 券按钮：接口有券 或 本地有长期码时都显示
+    const pc = row.promocode;
+    let hasPromo = false;
+    if (pc && typeof pc === 'object') {
+      hasPromo = !!pc[type];
+    }
+    if (!hasPromo && findLocalCoupons(row.registrar, currentDomain, type).length) {
+      hasPromo = true;
+    }
+    if (hasPromo) {
+      html += '<button class="promo-btn" data-registrar="' + escapeHtml(row.registrar) +
+        '" data-domain="' + escapeHtml(currentDomain) +
+        '" data-order="' + escapeHtml(type) + '">券</button>';
+    }
+
+    return '<td class="price-cell">' + html + '</td>';
+  }
+
+  // ==================== 优惠弹窗 ====================
+  function fetchPromoData(registrar, domain, order) {
+    const key = registrar + '|' + domain + '|' + order;
+    if (promoCache.has(key)) return promoCache.get(key);
+
+    const url = API_BASE + '?registrar=' + encodeURIComponent(registrar) +
+      '&domain=' + encodeURIComponent(domain) + '&order=' + order;
+
+    const promise = fetchJson(url)
+      .then((json) => json.data)
+      .catch((err) => {
+        promoCache.delete(key); // 失败时移除，便于重试
+        throw err;
+      });
+
+    promoCache.set(key, promise);
+    return promise;
+  }
+
+  function openPromoModal(registrar, domain, order) {
+    // 标题
+    const row = findRowByRegistrar(registrar);
+    const registrarName = row ? (row.registrarname || registrar) : registrar;
+    modalTitle.textContent = registrarName + ' .' + domain + ' ' + orderLabel(order) + '优惠';
+
+    modalBody.innerHTML = '<div class="promo-empty">查询中…</div>';
+    promoModal.style.display = 'flex';
+
+    const localCoupons = findLocalCoupons(registrar, domain, order);
+
+    fetchPromoData(registrar, domain, order)
+      .then((data) => {
+        renderPromoModal(data, localCoupons);
+      })
+      .catch((err) => {
+        // 接口失败但本地有码时，仍展示本地码
+        if (localCoupons.length) {
+          renderPromoModal(null, localCoupons);
+        } else {
+          modalBody.innerHTML = '<div class="promo-empty">查询失败：' + escapeHtml(err.message || '网络异常') + '</div>';
+        }
+      });
+  }
+
+  function findRowByRegistrar(registrar) {
+    if (!currentData || !currentData.price) return null;
+    return currentData.price.find((r) => r.registrar === registrar) || null;
+  }
+
+  // 找出本地优惠码里匹配「平台 + 后缀 + 注册/续费」的长期码
+  function findLocalCoupons(registrar, domain, order) {
+    const type = ORDER_TO_TYPE[order] || '注册';
+    const tld = '.' + String(domain || '').toLowerCase().replace(/^\./, '');
+    return LOCAL_COUPONS.filter((c) => {
+      if (COUPON_PLATFORM_SLUGS[c.platform] !== registrar) return false;
+      if (c.type !== type) return false;
+      const tlds = Array.isArray(c.tlds) ? c.tlds.map((x) => '.' + String(x).toLowerCase().replace(/^\./, '')) : [];
+      return tlds.indexOf(tld) !== -1;
+    });
+  }
+
+  function renderPromoModal(data, localCoupons) {
+    const local = Array.isArray(localCoupons) ? localCoupons : [];
+    const promos = (data && data.promos) || [];
+    const apiDead = data && data.promocode === false;
+
+    if (!promos.length && !local.length) {
+      modalBody.innerHTML = '<div class="promo-empty">' +
+        (apiDead ? '优惠已失效或暂无数据' : '暂无可用优惠') + '</div>';
+      return;
+    }
+
+    // 把接口券和本地码归一成同一结构，再按券码合并去重
+    const merged = [];
+    const byCode = new Map();
+
+    function addEntry(entry) {
+      const key = entry.codes.length ? entry.codes[0].toUpperCase() : ('auto:' + merged.length);
+      if (byCode.has(key)) {
+        const old = byCode.get(key);
+        old.api = old.api || entry.api;
+        old.local = old.local || entry.local;
+      } else {
+        byCode.set(key, entry);
+        merged.push(entry);
+      }
+    }
+
+    promos.forEach((promo) => {
+      const rawCode = String(promo.code || '').trim();
+      const codes = rawCode ? rawCode.split(',').map((c) => c.trim()).filter(Boolean) : [];
+      const entry = {
+        codes: codes,
+        api: {
+          price: promo.price, priceCny: promo.price_cny, sign: promo.currencysign || '',
+          instruction: promo.instruction || '',
+          limitCount: Number(promo.limit_count) || 0,
+          newUserOnly: !!promo.new_user_only
+        },
+        local: null
+      };
+      codes.forEach((c) => addEntry(Object.assign({}, entry, { codes: [c] })));
+      if (!codes.length) addEntry(entry); // 自动优惠
+    });
+
+    local.forEach((c) => {
+      const code = String(c.code || '').trim();
+      const entry = {
+        codes: code ? [code] : [],
+        api: null,
+        local: c
+      };
+      if (code) addEntry(entry);
+      else addEntry(entry); // 本地无码条目也保留
+    });
+
+    // 本站独家排最前，其余保持接口/本地原顺序（Array.sort 在现代引擎稳定）
+    merged.sort((x, y) => {
+      const xe = (x.local && isCouponExclusive(x.local)) ? 0 : 1;
+      const ye = (y.local && isCouponExclusive(y.local)) ? 0 : 1;
+      return xe - ye;
+    });
+
+    let html = '';
+    if (merged.length) {
+      html += '<div class="promo-group-label">可用优惠（已合并重复券码）</div>';
+    }
+    merged.forEach((entry) => {
+      const a = entry.api;
+      const l = entry.local;
+      const sources = [];
+      if (a) sources.push('哪煮米实时');
+      if (l) sources.push('本站收录·' + (l.validity || '长期'));
+
+      html += '<div class="promo-item">';
+
+      // 价格行：接口价优先，本地价补充
+      html += '<div class="promo-price-row">';
+      if (l && isCouponExclusive(l)) {
+        html += '<span class="promo-exclusive">本站独家</span>';
+      }
+      if (a && !isNA(a.price)) {
+        html += '券后价 ' + escapeHtml(a.sign) + formatNum(a.price);
+      }
+      if (a && !isNA(a.priceCny)) {
+        html += '<span class="promo-price-cny">≈ ' + formatNum(a.priceCny) + ' 元</span>';
+      }
+      if (l && l.price) {
+        html += (a ? '<span class="promo-price-sep"> / </span>' : '') + escapeHtml(l.price);
+        if (l.original) {
+          html += '<span class="promo-price-cny">原价 ' + escapeHtml(l.original) + '</span>';
+        }
+      }
+      html += '</div>';
+
+      // 券码行
+      html += '<div class="promo-code-row">';
+      if (entry.codes.length) {
+        entry.codes.forEach((c) => {
+          html += '<span class="promo-code-tag" data-code="' + escapeHtml(c) + '">' + escapeHtml(c) + '</span>';
+        });
+      } else {
+        html += '<span class="promo-code-tag auto">自动优惠</span>';
+      }
+      html += '<span class="promo-source">' + escapeHtml(sources.join(' · ')) + '</span>';
+      html += '</div>';
+
+      // 限制说明
+      let limitText = '';
+      if (a) {
+        if (a.newUserOnly && a.limitCount > 0) limitText = '限新用户 ' + a.limitCount + ' 次';
+        else if (a.newUserOnly) limitText = '限新用户';
+        else if (a.limitCount > 0) limitText = '限 ' + a.limitCount + ' 次';
+      }
+      if (!limitText && l && l.limit) limitText = l.limit;
+      if (limitText) {
+        html += '<div class="promo-limit">' + escapeHtml(limitText) + '</div>';
+      }
+
+      // 说明（去重）
+      const notes = [];
+      if (a && a.instruction) notes.push(a.instruction);
+      if (l && l.note && notes.indexOf(l.note) === -1) notes.push(l.note);
+      notes.forEach((n) => {
+        html += '<div class="promo-instr">' + escapeHtml(n) + '</div>';
+      });
+      if (l && l.link) {
+        html += '<div class="promo-instr"><a href="' + escapeHtml(l.link) +
+          '" target="_blank" rel="noopener noreferrer">前往注册 ↗</a></div>';
+      }
+
+      html += '</div>';
+    });
+
+    // 原价对照（接口返回时）
+    const origPrice = data && data.origprice;
+    const origPriceCny = data && data.origprice_cny;
+    const origSign = (data && (data.origcurrencysign || data.origcurrency)) || '';
+    if (!isNA(origPrice) || !isNA(origPriceCny)) {
+      html += '<div class="promo-orig">原价：';
+      if (!isNA(origPrice)) {
+        html += escapeHtml(origSign) + formatNum(origPrice);
+      }
+      if (!isNA(origPriceCny)) {
+        html += '（≈ ' + formatNum(origPriceCny) + ' 元）';
+      }
+      html += '</div>';
+    }
+
+    modalBody.innerHTML = html;
+
+    // 绑定复制事件
+    modalBody.querySelectorAll('.promo-code-tag[data-code]').forEach((tag) => {
+      tag.addEventListener('click', () => {
+        copyCode(tag);
+      });
+    });
+  }
+
+  async function copyCode(el) {
+    const text = el.dataset.code || el.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('已复制：' + text);
+    } catch (e) {
+      // 剪贴板不可用，选中文本并提示
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      showToast('请按 Ctrl+C / Cmd+C 手动复制');
+    }
+  }
+
+  function closePromoModal() {
+    promoModal.style.display = 'none';
+  }
+
+  // ==================== 事件绑定 ====================
+  function bindEvents() {
+    searchBtn.addEventListener('click', () => {
+      performSearch(searchInput.value);
+    });
+
+    searchInput.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        performSearch(searchInput.value);
+      }
+    });
+
+    // 热门后缀表：点行直接查这个后缀
+    hotBody.addEventListener('click', (ev) => {
+      const tr = ev.target.closest('tr[data-tld]');
+      if (!tr) return;
+      searchInput.value = tr.dataset.tld;
+      performSearch(tr.dataset.tld);
+    });
+
+    // 排序按钮
+    sortButtons.addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-order]');
+      if (!btn) return;
+      const order = btn.dataset.order;
+      if (order === currentSortOrder) return;
+      currentSortOrder = order;
+      updateSortButtons();
+      renderResultTable();
+    });
+
+    // 返回热门
+    backToHotBtn.addEventListener('click', () => {
+      resultSection.style.display = 'none';
+      hotSection.style.display = '';
+      couponSection.style.display = ''; // 回到浏览模式，优惠码列表重新出现
+      searchInput.value = '';
+      setInputHint('');
+      currentData = null;
+      currentDomain = '';
+      queryToken++; // 使进行中的请求失效
+      loadingDomain = null;
+      searchBtn.disabled = false;
+    });
+
+    // 弹窗关闭
+    modalClose.addEventListener('click', closePromoModal);
+    modalOverlay.addEventListener('click', closePromoModal);
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && promoModal.style.display !== 'none') {
+        closePromoModal();
+      }
+    });
+  }
+
+  // ==================== 优惠码筛选板块 ====================
+  // 本站独家判定规则（等你给条件后填这里，当前全关 = 没有码显示独家徽章）
+  // 支持：newUserOnly（limit 含「新用户」）、validity（等于指定值）、platforms（平台白名单）
+  const EXCLUSIVE_RULES = {
+    newUserOnly: false,   // true = 标「限新用户」的码算独家
+    validity: '',         // 例如 '长期' = validity 为该值的码算独家
+    platforms: []         // 例如 ['Spaceship'] = 这些平台的码都算独家
+  };
+
+  // 判定一条码是否本站独家：数据里显式 exclusive 优先，否则按规则
+  function isCouponExclusive(c) {
+    if (typeof c.exclusive === 'boolean') return c.exclusive;
+    if (EXCLUSIVE_RULES.newUserOnly && /新用户/.test(c.limit || '')) return true;
+    if (EXCLUSIVE_RULES.validity && c.validity === EXCLUSIVE_RULES.validity) return true;
+    if (EXCLUSIVE_RULES.platforms.length && EXCLUSIVE_RULES.platforms.indexOf(c.platform) !== -1) return true;
+    return false;
+  }
+
+  const couponIds = ['couponQ', 'couponTld', 'couponCountry', 'couponPlatform', 'couponType', 'couponDiscount', 'couponExclusive'];
+
+  // 中文口令判断：纯中文词组是阿里云这类厂商的口令，不能当英文码处理
+  const CN_CODE_RE = /[\u3400-\u9fff]/;
+  // 带括号的 code 是「新客券（登录后领取）」这类占位说明，不是能输入的码
+  const PLACEHOLDER_CODE_RE = /[（(]/;
+
+  function hasInputCode(c) {
+    const code = String(c.code || '').trim();
+    if (!code) return false;
+    return !PLACEHOLDER_CODE_RE.test(code);
+  }
+
+  // 到期自动下线：数据里写了 expires（YYYY-MM-DD），过了当天就不再展示，不用手动删
+  function todayISO() {
+    const d = new Date();
+    return d.getFullYear() + '-'
+      + String(d.getMonth() + 1).padStart(2, '0') + '-'
+      + String(d.getDate()).padStart(2, '0');
+  }
+
+  function isExpiredCoupon(c) {
+    return !!(c.expires && String(c.expires) < todayISO());
+  }
+
+  // 两板块共用的筛选结果：优惠码区与比价区都基于这份结果联动
+  function getFilteredCoupons() {
+    const q = $('couponQ').value.trim().toLowerCase();
+    const tld = $('couponTld').value;
+    const country = $('couponCountry').value;
+    const platform = $('couponPlatform').value;
+    const type = $('couponType').value;
+    const min = Number($('couponDiscount').value || 0);
+    const exclusive = $('couponExclusive').value;
+
+    return LOCAL_COUPONS.filter((c) => {
+      if (!hasInputCode(c)) return false; // 没有可输入口令的一律不出现在列表里
+      if (isExpiredCoupon(c)) return false; // 已过截止日期的自动下线
+      if (tld && (c.tlds || []).indexOf(tld) === -1) return false;
+      if (country && c.country !== country) return false;
+      if (platform && COUPON_PLATFORM_SLUGS[c.platform] !== platform) return false;
+      if (type && c.type !== type) return false;
+      if (Number(c.discount || 0) < min) return false;
+      const isExclusive = isCouponExclusive(c);
+      if (exclusive === 'yes' && !isExclusive) return false;
+      if (exclusive === 'no' && isExclusive) return false;
+      if (!q) return true;
+      const haystack = [c.platform, c.country, c.type, c.code, c.price, c.original, c.limit, c.note]
+        .concat(c.tlds || []).join(' ').toLowerCase();
+      return haystack.indexOf(q) !== -1;
+    });
+  }
+
+  // 当前筛选命中的注册商 slug 集合，用于过滤比价表；无筛选时返回 null 表示不过滤
+  // 规则：
+  //   平台 → 直接按这家收窄（哪怕本站没收录它的码）
+  //   国家 → 按注册商归属收窄（中国 = 全量国内厂商，不是只有有码的那家）
+  //   类型 / 幅度 / 独家 → 只筛优惠码列表，不收窄比价表（否则会莫名其妙只剩一家）
+  function getActiveSlugs() {
+    const country = $('couponCountry').value;
+    const platform = $('couponPlatform').value;
+    if (platform) {
+      const one = {};
+      one[platform] = true;
+      return one;
+    }
+    if (country) {
+      const set = {};
+      (COUNTRY_SLUGS[country] || []).forEach((slug) => { set[slug] = true; });
+      return Object.keys(set).length ? set : null;
+    }
+    return null;
+  }
+
+  function fillCouponSelect(id, values) {
+    const sel = $(id);
+    values.slice().sort().forEach((v) => {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = v;
+      sel.appendChild(opt);
+    });
+  }
+
+  // 平台下拉：哪煮米收录的全部注册商，按「国内 / 国外及其他」分组
+  function fillPlatformSelect() {
+    const sel = $('couponPlatform');
+    [['国内注册商', REGISTRARS_CN], ['国外及其他', REGISTRARS_OTHER]].forEach(([label, list]) => {
+      const group = document.createElement('optgroup');
+      group.label = label;
+      list.forEach(([slug, name]) => {
+        const opt = document.createElement('option');
+        opt.value = slug;
+        opt.textContent = name;
+        group.appendChild(opt);
+      });
+      sel.appendChild(group);
+    });
+  }
+
+  function initCoupons() {
+    // 没有收录任何独家码时，整块「本站独家」筛选都不显示；等有独家再出现
+    // demo 标记的条目（演示用假码）不算，避免测试数据把筛选带出来
+    const exclusiveWrap = $('exclusiveFilter');
+    if (exclusiveWrap) {
+      const hasExclusive = LOCAL_COUPONS.some((c) => !c.demo && isCouponExclusive(c));
+      exclusiveWrap.style.display = hasExclusive ? '' : 'none';
+      if (!hasExclusive) $('couponExclusive').value = '';
+    }
+    if (!LOCAL_COUPONS.length) return;
+    let tlds = [];
+    LOCAL_COUPONS.forEach((c) => { tlds = tlds.concat(c.tlds || []); });
+    const unique = (arr) => arr.filter((v, i) => v && arr.indexOf(v) === i);
+    fillCouponSelect('couponTld', unique(tlds));
+    fillPlatformSelect();
+
+    couponIds.forEach((id) => {
+      const handler = () => {
+        couponPage = 1; // 筛选变了，回到第一页
+        renderCoupons();
+        onFilterChanged(id);
+      };
+      $(id).addEventListener('input', handler);
+      $(id).addEventListener('change', handler);
+    });
+    $('couponRows').addEventListener('click', (ev) => {
+      const btn = ev.target.closest('.coupon-copy');
+      if (!btn) return;
+      copyText(btn.dataset.code);
+      btn.textContent = '已复制';
+      setTimeout(() => { btn.textContent = '复制'; }, 1500);
+    });
+    $('couponPager').addEventListener('click', (ev) => {
+      const btn = ev.target.closest('button[data-page]');
+      if (!btn || btn.disabled) return;
+      const page = Number(btn.dataset.page);
+      if (!page || page === couponPage) return;
+      couponPage = page;
+      renderCoupons();
+      const section = $('couponSection');
+      if (section && section.scrollIntoView) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    renderCoupons();
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  // 一行一条码：平台 / 后缀 / 码 / 原价 / 活动价 / 优惠 / 说明
+  function createCouponRow(c) {
+    const tr = document.createElement('tr');
+
+    // 平台 + 国家 + 类型标签
+    const tdPlat = document.createElement('td');
+    const plat = document.createElement('div');
+    plat.className = 'coupon-plat';
+    plat.appendChild(document.createTextNode(c.platform));
+    const cty = document.createElement('span');
+    cty.className = 'cty';
+    cty.textContent = c.country || '';
+    plat.appendChild(cty);
+    tdPlat.appendChild(plat);
+
+    const tags = document.createElement('div');
+    tags.className = 'coupon-tags';
+    const typeTag = document.createElement('span');
+    typeTag.className = 'coupon-type'
+      + (c.type === '续费' ? ' renew' : (c.type === '转入' ? ' transfer' : ''));
+    typeTag.textContent = c.type;
+    tags.appendChild(typeTag);
+    if (isCouponExclusive(c)) {
+      const ex = document.createElement('span');
+      ex.className = 'coupon-type exclusive';
+      ex.textContent = '本站独家';
+      tags.appendChild(ex);
+    }
+    tdPlat.appendChild(tags);
+
+    if (c.link) {
+      const link = document.createElement('a');
+      link.className = 'coupon-link';
+      link.href = c.link;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = '官网 ↗';
+      link.style.alignSelf = 'center';
+      tags.appendChild(link);
+    }
+    tdPlat.appendChild(tags);
+    tr.appendChild(tdPlat);
+
+    // 适用后缀（多了就收起来，避免单行过高）
+    const tdTld = document.createElement('td');
+    tdTld.className = 'coupon-tlds';
+    const tlds = c.tlds || [];
+    tdTld.textContent = tlds.length > 4
+      ? tlds.slice(0, 4).join(' ') + ' 等 ' + tlds.length + ' 个'
+      : tlds.join(' ');
+    tdTld.title = tlds.join(' ');
+    tr.appendChild(tdTld);
+
+    // 优惠码（中文口令单独标出来）
+    const tdCode = document.createElement('td');
+    tdCode.className = 'coupon-code-cell';
+    const isCN = CN_CODE_RE.test(c.code);
+    if (isCN) {
+      const cnTag = document.createElement('span');
+      cnTag.className = 'code-cn-tag';
+      cnTag.textContent = '中文口令';
+      cnTag.title = '原样粘贴到结算页，别翻译、别加空格';
+      tdCode.appendChild(cnTag);
+    }
+    const chip = document.createElement('span');
+    chip.className = 'code-chip' + (isCN ? ' cn' : '');
+    chip.textContent = c.code;
+    tdCode.appendChild(chip);
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'coupon-copy';
+    copy.dataset.code = c.code;
+    copy.textContent = '复制';
+    tdCode.appendChild(copy);
+    tr.appendChild(tdCode);
+
+    // 有效期（长期 / 限时 / 月度，限时带截止日期）
+    const tdValid = document.createElement('td');
+    tdValid.className = 'coupon-valid';
+    const validityText = c.validity || '长期';
+    const vBadge = document.createElement('span');
+    vBadge.className = 'valid-badge'
+      + (validityText === '限时' ? ' limited' : (validityText === '月度' ? ' monthly' : ''));
+    vBadge.textContent = validityText;
+    tdValid.appendChild(vBadge);
+    if (c.expires) {
+      const until = document.createElement('span');
+      until.className = 'valid-until';
+      until.textContent = '至 ' + String(c.expires).slice(5).replace('-', '/');
+      tdValid.appendChild(until);
+    }
+    tr.appendChild(tdValid);
+
+    // 原价
+    const tdOrig = document.createElement('td');
+    tdOrig.className = 'coupon-orig';
+    tdOrig.textContent = c.original || '—';
+    tr.appendChild(tdOrig);
+
+    // 活动价
+    const tdDeal = document.createElement('td');
+    tdDeal.className = 'coupon-deal';
+    tdDeal.textContent = c.price || '—';
+    tr.appendChild(tdDeal);
+
+    // 优惠幅度
+    const tdOff = document.createElement('td');
+    tdOff.className = 'coupon-off';
+    tdOff.textContent = c.discount ? '约 ' + c.discount + '%' : '—';
+    tr.appendChild(tdOff);
+
+    // 限制 + 说明
+    const tdNote = document.createElement('td');
+    tdNote.className = 'coupon-note-cell';
+    if (c.limit) {
+      const limit = document.createElement('span');
+      limit.className = 'coupon-limit';
+      limit.textContent = c.limit;
+      tdNote.appendChild(limit);
+    }
+    if (c.note) tdNote.appendChild(document.createTextNode(c.note));
+    tr.appendChild(tdNote);
+
+    return tr;
+  }
+
+  function renderCoupons() {
+    const list = getFilteredCoupons().slice().sort((a, b) => {
+      const ca = a.country === '中国' ? 0 : 1;
+      const cb = b.country === '中国' ? 0 : 1;
+      if (ca !== cb) return ca - cb;
+      if (a.platform !== b.platform) return a.platform.localeCompare(b.platform);
+      if (a.type !== b.type) return a.type === '注册' ? -1 : 1;
+      return Number(b.discount || 0) - Number(a.discount || 0);
+    });
+
+    // 分页：每页 COUPON_PAGE_SIZE 条，筛选后自动回到第一页
+    const totalPages = Math.max(1, Math.ceil(list.length / COUPON_PAGE_SIZE));
+    if (couponPage > totalPages) couponPage = totalPages;
+    if (couponPage < 1) couponPage = 1;
+    const start = (couponPage - 1) * COUPON_PAGE_SIZE;
+    const pageList = list.slice(start, start + COUPON_PAGE_SIZE);
+
+    const tbody = $('couponRows');
+    tbody.textContent = '';
+    pageList.forEach((c) => tbody.appendChild(createCouponRow(c)));
+
+    const reg = list.filter((c) => c.type === '注册').length;
+    const renew = list.filter((c) => c.type === '续费').length;
+    const transfer = list.filter((c) => c.type === '转入').length;
+    const cn = list.filter((c) => CN_CODE_RE.test(c.code)).length;
+    $('couponCount').textContent = '共 ' + list.length + ' 条：注册 ' + reg + ' · 续费 ' + renew
+      + (transfer ? ' · 转入 ' + transfer : '')
+      + (cn ? ' · 其中中文口令 ' + cn + ' 条' : '');
+
+    // 空态文案：单独选了某个平台时说清「没收录码，但能比价」
+    const emptyEl = $('couponEmpty');
+    if (list.length) {
+      emptyEl.style.display = 'none';
+    } else {
+      const platformName = $('couponPlatform').selectedOptions[0];
+      emptyEl.textContent = ($('couponPlatform').value && platformName)
+        ? '本站暂未收录「' + platformName.textContent + '」的优惠码；在上方输入后缀查询，可以直接对比它的价格。'
+        : '没有符合条件的优惠码，换个筛选试试。';
+      emptyEl.style.display = '';
+    }
+    $('couponTable').style.display = list.length ? '' : 'none';
+    renderCouponPager(list.length, totalPages);
+  }
+
+  // 翻页控件：上一页 / 页码 / 下一页 + 「第 x / y 页」
+  function renderCouponPager(total, totalPages) {
+    const pager = $('couponPager');
+    if (!pager) return;
+    pager.textContent = '';
+    if (total <= COUPON_PAGE_SIZE) {
+      pager.style.display = 'none';
+      return;
+    }
+    pager.style.display = '';
+
+    const info = document.createElement('span');
+    info.className = 'pager-info';
+    info.textContent = '第 ' + couponPage + ' / ' + totalPages + ' 页';
+    pager.appendChild(info);
+
+    const mkBtn = (label, page, opts) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = label;
+      btn.dataset.page = String(page);
+      if (opts && opts.active) btn.className = 'active';
+      if (opts && opts.disabled) { btn.disabled = true; btn.className = 'pager-nav'; }
+      else if (!opts || !opts.active) btn.className = 'pager-nav';
+      return btn;
+    };
+
+    pager.appendChild(mkBtn('上一页', couponPage - 1, { disabled: couponPage === 1 }));
+
+    // 页码：页数不多，直接全列；超过 7 页用首尾 + 省略
+    const pages = [];
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else {
+      pages.push(1);
+      if (couponPage > 3) pages.push('…');
+      for (let i = Math.max(2, couponPage - 1); i <= Math.min(totalPages - 1, couponPage + 1); i++) pages.push(i);
+      if (couponPage < totalPages - 2) pages.push('…');
+      pages.push(totalPages);
+    }
+    pages.forEach((p) => {
+      if (p === '…') {
+        const gap = document.createElement('span');
+        gap.className = 'pager-gap';
+        gap.textContent = '…';
+        pager.appendChild(gap);
+        return;
+      }
+      pager.appendChild(mkBtn(String(p), p, { active: p === couponPage }));
+    });
+
+    pager.appendChild(mkBtn('下一页', couponPage + 1, { disabled: couponPage === totalPages }));
+  }
+
+  // 筛选变化后同步比价区：后缀变了就重新查价，其余情况只按平台集合过滤
+  function onFilterChanged(id) {
+    const slugs = getActiveSlugs();
+    if (id === 'couponTld') {
+      const tld = $('couponTld').value.replace(/^\./, '').trim();
+      if (tld) {
+        searchInput.value = tld;
+        performSearch(tld);
+      } else {
+        // 清空后缀：回到热门
+        currentData = null;
+        currentDomain = '';
+        queryToken++;
+        loadingDomain = null;
+        resultSection.style.display = 'none';
+        hotSection.style.display = '';
+        couponSection.style.display = '';
+        searchInput.value = '';
+        searchBtn.disabled = false;
+      }
+      return;
+    }
+    // 其余筛选：比价表有数据时按平台集合实时过滤
+    if (currentData) {
+      renderResultTable();
+      updateLinkHint(slugs);
+    }
+  }
+
+  // 联动提示：告诉用户比价表已被筛选条件收窄
+  function updateLinkHint(slugs) {
+    let hint = $('linkHint');
+    if (!hint) {
+      hint = document.createElement('div');
+      hint.id = 'linkHint';
+      hint.className = 'link-hint';
+      const anchor = $('resultTitle');
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(hint, anchor.nextSibling);
+    }
+    if (!hint) return;
+    if (slugs) {
+      const n = Object.keys(slugs).length;
+      hint.textContent = '已按筛选条件收窄，仅显示 ' + n + ' 个注册商（筛选改回默认可看全部）。';
+      hint.style.display = 'block';
+    } else {
+      hint.style.display = 'none';
+    }
+  }
+
+  // ==================== 初始化 ====================
+  bindEvents();
+  initCoupons();
+  loadHotTlds();
+})();
