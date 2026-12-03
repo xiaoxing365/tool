@@ -979,12 +979,12 @@
     tdPlat.appendChild(tags);
     tr.appendChild(tdPlat);
 
-    // 适用后缀（多了就收起来，避免单行过高）
+    // 适用后缀（多了就收成 +N，避免把一行撑高）
     const tdTld = document.createElement('td');
     tdTld.className = 'coupon-tlds';
     const tlds = c.tlds || [];
-    tdTld.textContent = tlds.length > 4
-      ? tlds.slice(0, 4).join(' ') + ' 等 ' + tlds.length + ' 个'
+    tdTld.textContent = tlds.length > 3
+      ? tlds.slice(0, 3).join(' ') + ' +' + (tlds.length - 3)
       : tlds.join(' ');
     tdTld.title = tlds.join(' ');
     tr.appendChild(tdTld);
@@ -1035,17 +1035,20 @@
     tdOrig.textContent = c.original || '—';
     tr.appendChild(tdOrig);
 
-    // 活动价
+    // 活动价（优惠幅度并进来，省一列）
     const tdDeal = document.createElement('td');
-    tdDeal.className = 'coupon-deal';
-    tdDeal.textContent = c.price || '—';
+    tdDeal.className = 'coupon-deal-cell';
+    const dealPrice = document.createElement('span');
+    dealPrice.className = 'coupon-deal';
+    dealPrice.textContent = c.price || '—';
+    tdDeal.appendChild(dealPrice);
+    if (c.discount) {
+      const off = document.createElement('span');
+      off.className = 'coupon-off';
+      off.textContent = '省 ' + c.discount + '%';
+      tdDeal.appendChild(off);
+    }
     tr.appendChild(tdDeal);
-
-    // 优惠幅度
-    const tdOff = document.createElement('td');
-    tdOff.className = 'coupon-off';
-    tdOff.textContent = c.discount ? '约 ' + c.discount + '%' : '—';
-    tr.appendChild(tdOff);
 
     // 限制 + 说明
     const tdNote = document.createElement('td');
@@ -1056,7 +1059,13 @@
       limit.textContent = c.limit;
       tdNote.appendChild(limit);
     }
-    if (c.note) tdNote.appendChild(document.createTextNode(c.note));
+    if (c.note) {
+      const noteText = document.createElement('span');
+      noteText.className = 'coupon-note-text';
+      noteText.textContent = c.note;
+      tdNote.appendChild(noteText);
+    }
+    tdNote.title = [c.limit, c.note].filter(Boolean).join(' ');
     tr.appendChild(tdNote);
 
     return tr;
