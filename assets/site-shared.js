@@ -6,22 +6,14 @@
    * 所有页面只在 <head> 里引一次 site-shared.js，页首页尾由这里渲染
    * =================================================================== */
   var CONFIG = {
-    /* 1. Google Tag Manager：统计用 */
-    gtm: {
+    /* 1. Microsoft Clarity：访问统计与行为分析 */
+    clarity: {
       enabled: true,
-      containerId: 'GTM-K5JHB57W',
-      excludePaths: []
+      projectId: 'zncb6x9nzd',
+      excludePaths: []          // 不想统计的页面写这里，例如 ['/privacy/']
     },
 
-    /* 2. Google Analytics 4（gtag.js 直连）
-     *    如果 GA4 已经通过上面的 GTM 部署，这里请保持 enabled: false，
-     *    否则会重复统计。要用就把 measurementId 填成 G-XXXXXXXXXX 并开启。 */
-    analytics: {
-      enabled: false,
-      measurementId: ''
-    },
-
-    /* 3. 页尾：所有页面共用，改这里就会同步到全站 */
+    /* 2. 页尾：所有页面共用，改这里就会同步到全站 */
     footer: {
       main: '工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a>',
       links: '<a href="/about/">关于</a> · <a href="/privacy/">隐私政策</a> · <a href="/contact/">联系</a>'
@@ -52,27 +44,30 @@
     return s;
   }
 
-  /* GTM：gtm.start 必须在 gtm.js 加载前写入 dataLayer */
-  if (CONFIG.gtm.enabled && /^GTM-[A-Z0-9]+$/.test(CONFIG.gtm.containerId) && !isExcluded(CONFIG.gtm)) {
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+  /* Clarity：先建队列，再异步加载官方脚本 */
+  if (CONFIG.clarity.enabled && /^[a-z0-9]+$/i.test(CONFIG.clarity.projectId) && !isExcluded(CONFIG.clarity)) {
+    window.clarity = window.clarity || function () {
+      (window.clarity.q = window.clarity.q || []).push(arguments);
+    };
     appendScript({
       async: '',
-      src: 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(CONFIG.gtm.containerId)
+      src: 'https://www.clarity.ms/tag/' + encodeURIComponent(CONFIG.clarity.projectId) + '?ref=bwt'
     });
-  }
 
-  /* GA4 gtag.js */
-  if (CONFIG.analytics.enabled && /^G-[A-Z0-9]+$/.test(CONFIG.analytics.measurementId)) {
-    var gaId = CONFIG.analytics.measurementId;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
-    window.gtag('js', new Date());
-    window.gtag('config', gaId);
-    appendScript({
-      async: '',
-      src: 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaId)
-    });
+    /* 工具站的输入框、结果区里全是用户粘贴的 JSON/JWT/密码，
+       整块标记为脱敏，避免内容进入会话回放 */
+    var maskSelector = 'input, textarea, select, pre, code, output, .output, .result';
+    function maskSensitive() {
+      var nodes = document.querySelectorAll(maskSelector);
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].setAttribute('data-clarity-mask', 'true');
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', maskSensitive);
+    } else {
+      maskSensitive();
+    }
   }
 
   /* 页尾 */
