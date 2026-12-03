@@ -26,3 +26,9 @@ build/
 # 本地环境变量 / 密钥
 .env
 .env.*
+
+# 本地构建 / 自检脚本，只在本机用，不发布到站点
+build.js
+verify.js
+build.bat
+build.sh
