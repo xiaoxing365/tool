@@ -76,27 +76,6 @@ footer {
 footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--border); }
 footer a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 
-/* Adsterra Social Bar 下方的 Ads 提示：脚本直接注入顶层页面 */
-.site-ad-social-notice {
-  position: fixed;
-  z-index: 2147483000;
-  max-width: calc(100vw - 32px);
-  padding: 5px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.4;
-  text-align: right;
-  letter-spacing: .04em;
-  box-shadow: var(--shadow);
-  pointer-events: none;
-}
-@media (max-width: 520px) {
-  .site-ad-social-notice { display: none; }
-}
-
 .section-label,
 label {
   display: block;
