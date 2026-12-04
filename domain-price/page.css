@@ -54,13 +54,11 @@
   .result-header h2 { margin-bottom: 0; }
   .back-btn { background: none; border: 1px solid #d1d5db; border-radius: 6px; padding: 4px 12px; font-size: 13px; cursor: pointer; color: #4b5563; }
   .back-btn:hover { background: #f3f4f6; }
-  .sort-buttons { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
-  .sort-buttons button {
-    padding: 6px 16px; border: 1px solid #d1d5db; border-radius: 20px; background: #fff;
-    font-size: 13px; cursor: pointer; color: #4b5563; transition: all .2s;
-  }
-  .sort-buttons button.active { background: #2563eb; color: #fff; border-color: #2563eb; }
-  .sort-buttons button:hover:not(.active) { background: #f3f4f6; }
+  /* 当前排序的比价列高亮（排序由「优惠类型」控制） */
+  thead th.is-sorted { color: #1d4ed8; background: #eff6ff; }
+  tbody td.is-sorted { background: #f8fbff; }
+  tbody tr:nth-child(even) td.is-sorted { background: #f4f9ff; }
+  .order-hint { font-size: 12px; color: #6b7280; margin: 6px 0 0; }
   .table-wrapper { overflow-x: auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 6px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 700px; }
   thead th { text-align: left; padding: 12px 14px; background: #f9fafb; font-weight: 600; color: #374151; border-bottom: 1px solid #e5e7eb; white-space: nowrap; }

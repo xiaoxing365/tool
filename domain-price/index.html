@@ -130,7 +130,7 @@
 
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/theme.css">
-<link rel="stylesheet" href="page.css?v=20261204-8b6f32">
+<link rel="stylesheet" href="page.css?v=20261204-f5ec52">
   <script src="../assets/site-shared.js" defer></script>
 <script src="coupons.js?v=20261204-4a448a"></script>
 </head>
@@ -217,20 +217,16 @@
         <h2 id="resultTitle"></h2>
         <button id="backToHotBtn" class="back-btn">← 返回热门</button>
       </div>
-      <div class="sort-buttons" id="sortButtons">
-        <button data-order="register" class="active">按注册</button>
-        <button data-order="renew">按续费</button>
-        <button data-order="transfer">按转入</button>
-      </div>
       <div id="resultLoading" class="loading" style="display:none;">查询中…</div>
+      <p class="order-hint" id="orderHint"></p>
       <div class="table-wrapper" id="tableWrapper">
         <table id="resultTable">
           <thead>
             <tr>
               <th>注册商</th>
-              <th>注册价格</th>
-              <th>续费价格</th>
-              <th>转入价格</th>
+              <th data-col="register">注册价格</th>
+              <th data-col="renew">续费价格</th>
+              <th data-col="transfer">转入价格</th>
               <th>更新时间</th>
             </tr>
           </thead>
@@ -290,7 +286,7 @@
   <ol>
     <li>输入域名后缀，例如 com、net、io、co.uk 后点查询；上面「热门后缀」表里点任意一行也能直接查它的最低价。</li>
     <li>查价模式只显示这个后缀的比价表，优惠码长表会先收起来，避免刷屏；点某行的「券」看这家注册商的可用优惠。</li>
-    <li>用「按注册 / 按续费 / 按转入」切换排序，重点看续费价；平台、国家、类型、幅度都能把比价表收窄到几家。</li>
+    <li>在「优惠类型」里选注册 / 续费 / 转入，比价表就按对应价格从低到高排；重点看续费价，首年便宜不代表长期便宜。</li>
     <li>想浏览全部优惠码就点「← 返回热门」，按行查看有效期、原价与活动价，点「复制」直接拿走码。</li>
   </ol>
   <h2>常见问题</h2>
@@ -350,6 +346,6 @@
 
 <!-- 注册商列表数据 -->
 <script src="registrars.js?v=20261204-7bbcbc"></script>
-<script src="app.js?v=20261204-57091f"></script>
+<script src="app.js?v=20261204-4a40a2"></script>
 </body>
 </html>

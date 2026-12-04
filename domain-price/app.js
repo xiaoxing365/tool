@@ -49,7 +49,13 @@
   let loadingDomain = null;       // 当前正在查询的后缀
   let currentDomain = '';         // 当前展示结果的后缀
   let currentData = null;         // 当前结果的 data 对象
-  let currentSortOrder = 'register';
+
+  // 比价表的排序由「优惠类型」筛选控制：选哪个类型就按哪个价格从低到高排
+  const ORDER_BY_TYPE = { '注册': 'register', '续费': 'renew', '转入': 'transfer' };
+  const ORDER_LABELS = { register: '注册价格', renew: '续费价格', transfer: '转入价格' };
+  function currentOrderField() {
+    return ORDER_BY_TYPE[$('couponType').value] || 'register';
+  }
 
   // ==================== DOM 引用 ====================
   const $ = (id) => document.getElementById(id);
@@ -62,7 +68,6 @@
   const resultSection = $('resultSection');
   const resultTitle = $('resultTitle');
   const backToHotBtn = $('backToHotBtn');
-  const sortButtons = $('sortButtons');
   const resultLoading = $('resultLoading');
   const tableWrapper = $('tableWrapper');
   const resultBody = $('resultBody');
@@ -329,8 +334,6 @@
 
       currentDomain = domain;
       currentData = data;
-      currentSortOrder = 'register';
-      updateSortButtons();
       renderResultTable();
       updateLinkHint(getActiveSlugs());
     } catch (e) {
@@ -345,13 +348,6 @@
         searchBtn.disabled = false;
       }
     }
-  }
-
-  function updateSortButtons() {
-    const btns = sortButtons.querySelectorAll('button');
-    btns.forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.order === currentSortOrder);
-    });
   }
 
   function renderResultTable() {
@@ -372,7 +368,8 @@
         return name.indexOf(keyword) !== -1 || web.indexOf(keyword) !== -1;
       });
     }
-    const field = currentSortOrder + '_eff_cny';
+    const order = currentOrderField();
+    const field = order + '_eff_cny';
 
     list.sort((a, b) => {
       const aVal = toNumber(a[field]);
@@ -381,6 +378,16 @@
       return String(a.registrar || '').localeCompare(String(b.registrar || ''));
     });
 
+    // 表头标出当前排序的那一列，避免用户不知道表按什么排的
+    const ths = resultSection.querySelectorAll('#resultTable thead th[data-col]');
+    Array.prototype.forEach.call(ths, (th) => {
+      th.classList.toggle('is-sorted', th.getAttribute('data-col') === order);
+    });
+    const hintEl = $('orderHint');
+    if (hintEl) {
+      hintEl.textContent = '按「' + ORDER_LABELS[order] + '」从低到高排序 · 在筛选区「优惠类型」里切换';
+    }
+
     const rows = list.map((row) => {
       const registrarName = row.registrarname || row.registrar || '未知';
       const web = row.registrarweb || '';
@@ -388,9 +395,9 @@
         ? '<a href="' + escapeHtml(web) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(registrarName) + '</a>'
         : escapeHtml(registrarName);
 
-      const regCell = renderPriceCell(row, 'register');
-      const renewCell = renderPriceCell(row, 'renew');
-      const transCell = renderPriceCell(row, 'transfer');
+      const regCell = renderPriceCell(row, 'register', order === 'register');
+      const renewCell = renderPriceCell(row, 'renew', order === 'renew');
+      const transCell = renderPriceCell(row, 'transfer', order === 'transfer');
       const updated = row.updatedtime ? escapeHtml(row.updatedtime) : '—';
 
       return '<tr>' +
@@ -427,7 +434,7 @@
     });
   }
 
-  function renderPriceCell(row, type) {
+  function renderPriceCell(row, type, active) {
     const effField = type + '_eff_cny';
     const cnyField = type + '_cny';
     const origField = type;
@@ -435,9 +442,10 @@
     const cnyVal = row[cnyField];
     const origVal = row[origField];
     const sign = row.currencysign || '';
+    const cellClass = 'price-cell' + (active ? ' is-sorted' : '');
 
     if (isNA(effVal)) {
-      return '<td class="price-cell"><span class="na">不适用</span></td>';
+      return '<td class="' + cellClass + '"><span class="na">不适用</span></td>';
     }
 
     let html = '<span class="eff-price">¥ ' + formatNum(effVal) + '</span>';
@@ -467,7 +475,7 @@
         '" data-order="' + escapeHtml(type) + '">券</button>';
     }
 
-    return '<td class="price-cell">' + html + '</td>';
+    return '<td class="' + cellClass + '">' + html + '</td>';
   }
 
   // ==================== 优惠弹窗 ====================
@@ -718,17 +726,6 @@
       performSearch(tr.dataset.tld);
     });
 
-    // 排序按钮
-    sortButtons.addEventListener('click', (ev) => {
-      const btn = ev.target.closest('button[data-order]');
-      if (!btn) return;
-      const order = btn.dataset.order;
-      if (order === currentSortOrder) return;
-      currentSortOrder = order;
-      updateSortButtons();
-      renderResultTable();
-    });
-
     // 返回热门
     backToHotBtn.addEventListener('click', () => {
       resultSection.style.display = 'none';
@@ -741,6 +738,7 @@
       queryToken++; // 使进行中的请求失效
       loadingDomain = null;
       searchBtn.disabled = false;
+      renderCoupons(); // 回到浏览模式：优惠码列表不再限定某个后缀，计数文案要跟着刷新
     });
 
     // 弹窗关闭
@@ -802,10 +800,16 @@
     return !!(c.expires && String(c.expires) < todayISO());
   }
 
+  // 是否处于「查了某个后缀」的模式（此时热门区和完整优惠码列表收起）
+  function inSearchMode() {
+    return resultSection.style.display !== 'none' && !!currentDomain;
+  }
+
   // 两板块共用的筛选结果：优惠码区与比价区都基于这份结果联动
   function getFilteredCoupons() {
     const q = $('couponQ').value.trim().toLowerCase();
-    const tld = $('couponTld').value;
+    // 查价模式下没手动选后缀时，优惠码只留当前查的这个后缀，否则筛幅度会冒出别的后缀的码
+    const tld = $('couponTld').value || (inSearchMode() ? '.' + currentDomain : '');
     const country = $('couponCountry').value;
     const platform = $('couponPlatform').value;
     const type = $('couponType').value;
@@ -856,7 +860,8 @@
   // 规则：
   //   平台 → 直接按这家收窄（哪怕本站没收录它的码）
   //   国家 → 按注册商归属收窄（中国 = 全量国内厂商，不是只有有码的那家）
-  //   类型 / 幅度 → 只筛优惠码列表，不收窄比价表（否则会莫名其妙只剩一家）
+  //   类型 → 不筛表，改比价表的排序（选续费就按续费价排）
+  //   幅度 → 只筛优惠码列表，不收窄比价表（否则会莫名其妙只剩一家）
   function getActiveSlugs() {
     const country = $('couponCountry').value;
     const platform = $('couponPlatform').value;
@@ -1169,7 +1174,8 @@
     $('couponCount').textContent = '共 ' + list.length + ' 条：注册 ' + reg + ' · 续费 ' + renew
       + (transfer ? ' · 转入 ' + transfer : '')
       + (noCodeCount ? ' · 无需码 ' + noCodeCount : '')
-      + (cn ? ' · 中文口令 ' + cn : '');
+      + (cn ? ' · 中文口令 ' + cn : '')
+      + ($('couponTld').value ? '' : (inSearchMode() ? '（仅 .' + currentDomain + '）' : ''));
 
     // 空态文案：单独选了某个平台时说清「没收录码，但能比价」
     const emptyEl = $('couponEmpty');
@@ -1244,11 +1250,14 @@
   function onFilterChanged(id) {
     const slugs = getActiveSlugs();
 
-    // 关键词：查价模式下优惠码区是收起的，输入了却看不到任何变化，
-    // 所以有关键词时把优惠码列表放出来，清空后重新收起
-    if (id === 'couponQ' && resultSection.style.display !== 'none') {
-      const kw = ($('couponQ').value || '').trim();
-      couponSection.style.display = kw ? '' : 'none';
+    // 查价模式下优惠码区是收起的，改了「关键词 / 优惠幅度」却看不到任何变化，
+    // 所以这两项一有值就把优惠码列表放出来，清空后重新收起
+    if (id === 'couponQ' || id === 'couponDiscount') {
+      if (resultSection.style.display !== 'none') {
+        const kw = ($('couponQ').value || '').trim();
+        const min = Number($('couponDiscount').value || 0);
+        couponSection.style.display = (kw || min > 0) ? '' : 'none';
+      }
     }
 
     if (id === 'couponTld') {
@@ -1267,6 +1276,7 @@
         couponSection.style.display = '';
         searchInput.value = '';
         searchBtn.disabled = false;
+        renderCoupons();
       }
       return;
     }
