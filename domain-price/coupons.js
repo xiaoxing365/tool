@@ -28,17 +28,10 @@
 window.DOMAIN_COUPONS = [
   {
     platform: 'Spaceship', country: '美国', tlds: ['.com'], type: '注册', code: 'COM67',
-    price: '$3.80 首年', original: '$9.68', discount: 67, validity: '长期',
+    price: '$3.60 首年', original: '$10.38', discount: 65, validity: '长期',
     limit: '每客户 1 个，限量',
-    note: '续费约 $10.68–10.88/年，另加 $0.20 ICANN 费；官方促销页未标注结束日期，售完即止。',
-    link: 'https://www.spaceship.com/'
-  },
-  {
-    platform: 'Spaceship', country: '美国', tlds: ['.com'], type: '注册', code: 'COMPROS',
-    price: '$3.18 首年', original: '$9.68', discount: 67, validity: '长期',
-    limit: '每客户 1 个',
-    note: '第三方价格跟踪仍在更新，但未出现在 Spaceship 官方促销页，稳定性低于 COM67。',
-    link: 'https://www.spaceship.com/'
+    note: '官网促销页 2026-12 在列：$10.38 降到 $3.60；续费约 $10.68–10.88/年，另加 $0.20 ICANN 费，售完即止。',
+    link: 'https://www.spaceship.com/promos/'
   },
   {
     platform: 'Spaceship', country: '美国', tlds: ['.net'], type: '注册', code: 'NET19',
@@ -56,10 +49,10 @@ window.DOMAIN_COUPONS = [
   },
   {
     platform: 'Spaceship', country: '美国', tlds: ['.io'], type: '注册', code: 'IO85',
-    price: '$14.98 首年', original: '$31.98', discount: 53, validity: '长期',
+    price: '$14.98 首年', original: '$51.75', discount: 71, validity: '长期',
     limit: '每客户 1 个',
     note: '.io 续费较贵（约 $51.75/年），长期持有请先看续费价。',
-    link: 'https://www.spaceship.com/'
+    link: 'https://www.spaceship.com/promos/'
   },
   {
     platform: 'Namecheap', country: '美国', tlds: ['.com'], type: '注册', code: 'NEWCOM648',
@@ -153,47 +146,47 @@ window.DOMAIN_COUPONS = [
     link: 'https://www.hostinger.com/'
   },
 
-  /* ===== 2026-12 补充核对：Spaceship / Namecheap 黑五活动（至 12-04） ===== */
-  {
-    platform: 'Spaceship', country: '美国', tlds: ['.com'], type: '转入', code: 'SPSCOMTR',
-    price: '$3.94', original: '$10.38', discount: 62, validity: '限时', expires: '2026-12-04',
-    limit: '每客户 1 个；黑五活动，官方页标注至 12-04',
-    note: '转入含一年续期，结算另加 $0.20 ICANN 费；转入后按 $10.88/年 续费，是目前最便宜的 .com 转入价之一。',
-    link: 'https://www.spaceship.com/'
-  },
+  /* ===== 2026-12 官网复核：仍挂在 Spaceship 促销页上的活动 ===== */
   {
     platform: 'Spaceship', country: '美国', tlds: ['.top'], type: '注册', code: 'SPSR86',
-    price: '$0.98 首年', original: '$3.85', discount: 75, validity: '限时', expires: '2026-12-04',
-    limit: '每客户 1 个；黑五活动至 12-04',
-    note: '.top 首年 $0.98，续费约 $3.85/年；溢价词不适用。',
-    link: 'https://www.spaceship.com/'
+    price: '$0.98 首年', original: '$3.85', discount: 75, validity: '长期',
+    limit: '每客户 1 个',
+    note: '官网促销页仍在列：.top $3.85 降到 $0.98，续费 $3.85/年；溢价词不适用。',
+    link: 'https://www.spaceship.com/promos/'
   },
   {
     platform: 'Spaceship', country: '美国', tlds: ['.si'], type: '注册', code: 'SIREGSPS26',
-    price: '$6.48 首年', original: '$11.88', discount: 45, validity: '限时', expires: '2026-12-04',
-    limit: '每客户 1 个；黑五活动至 12-04',
-    note: '.si（斯洛文尼亚）首年 $6.48，续费不打折；部分第三方页面标 $6.65，以结账页为准。',
-    link: 'https://www.spaceship.com/'
+    price: '$6.48 首年', original: '$11.88', discount: 45, validity: '长期',
+    limit: '每客户 1 个',
+    note: '.si（斯洛文尼亚）首年 $6.48，续费不打折；官网未标结束日期。',
+    link: 'https://www.spaceship.com/promos/'
   },
   {
     platform: 'Namecheap', country: '美国', tlds: ['.shop'], type: '注册', code: 'THEGAMESTLD26',
-    price: '$0.68 首年', original: '$38.98', discount: 98, validity: '限时', expires: '2026-12-04',
-    limit: '每客户 5 个；黑五活动至 12-04 23:59 ET',
-    note: '同一个码覆盖多个后缀：.online $0.88、.xyz $1.48、.co $3.48、.org $6.48、.com $8.98。续费 $49.18/年，只适合首年。',
-    link: 'https://www.namecheap.com/promos/'
+    price: '$0.48 首年', original: '$38.98', discount: 99, validity: '限时', expires: '2026-12-05',
+    limit: '每客户 5 个；黑五活动至 12-04 23:59 ET（北京时间 12-05 中午）',
+    note: '同一个码覆盖多个后缀：.online $0.68、.site $0.68、.xyz $1.28、.co $3.48、.org $6.48、.com $8.98。续费 $38.98/年，只适合首年。',
+    link: 'https://www.namecheap.com/domain-web-hosting-ssl-deals/black-friday/'
   },
   {
     platform: 'Namecheap', country: '美国', tlds: ['.online'], type: '注册', code: 'THEGAMESTLD26',
-    price: '$0.88 首年', original: '$37.98', discount: 98, validity: '限时', expires: '2026-12-04',
+    price: '$0.68 首年', original: '$37.98', discount: 98, validity: '限时', expires: '2026-12-05',
     limit: '每客户 5 个；黑五活动至 12-04 23:59 ET',
-    note: '.online 首年 $0.88，续费 $35.88/年；同码可下多单，适合一次性囤测试域名。',
-    link: 'https://www.namecheap.com/promos/'
+    note: '.online 首年 $0.68，续费 $37.98/年；同码可下多单。',
+    link: 'https://www.namecheap.com/domain-web-hosting-ssl-deals/black-friday/'
   },
   {
     platform: 'Namecheap', country: '美国', tlds: ['.com'], type: '注册', code: 'THEGAMESTLD26',
-    price: '$8.98 首年', original: '$12.08', discount: 26, validity: '限时', expires: '2026-12-04',
+    price: '$8.98 首年', original: '$15.98', discount: 44, validity: '限时', expires: '2026-12-05',
     limit: '每客户 5 个；黑五活动至 12-04 23:59 ET',
     note: '.com 比 NEWCOM648 贵，但可一次注册 5 个，适合批量建站；另加 $0.20 ICANN 费。',
+    link: 'https://www.namecheap.com/domain-web-hosting-ssl-deals/black-friday/'
+  },
+  {
+    platform: 'Namecheap', country: '美国', tlds: ['.net'], type: '注册', code: 'NETDEAL1168',
+    price: '$11.68/年', original: '$14.98', discount: 22, validity: '限时',
+    limit: '官网月度促销页在列，每单可用',
+    note: 'Namecheap 官网 2026-12 促销页在列：.net 首年 $11.68，续费按常规价（约 $15.98/年）。',
     link: 'https://www.namecheap.com/promos/'
   },
   {
