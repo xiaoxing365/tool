@@ -586,13 +586,6 @@
       else addEntry(entry); // 本地无码条目也保留
     });
 
-    // 本站独家排最前，其余保持接口/本地原顺序（Array.sort 在现代引擎稳定）
-    merged.sort((x, y) => {
-      const xe = (x.local && isCouponExclusive(x.local)) ? 0 : 1;
-      const ye = (y.local && isCouponExclusive(y.local)) ? 0 : 1;
-      return xe - ye;
-    });
-
     let html = '';
     if (merged.length) {
       html += '<div class="promo-group-label">可用优惠（已合并重复券码）</div>';
@@ -608,9 +601,6 @@
 
       // 价格行：接口价优先，本地价补充
       html += '<div class="promo-price-row">';
-      if (l && isCouponExclusive(l)) {
-        html += '<span class="promo-exclusive">本站独家</span>';
-      }
       if (a && !isNA(a.price)) {
         html += '券后价 ' + escapeHtml(a.sign) + formatNum(a.price);
       }
@@ -768,24 +758,20 @@
   }
 
   // ==================== 优惠码筛选板块 ====================
-  // 本站独家判定规则（等你给条件后填这里，当前全关 = 没有码显示独家徽章）
-  // 支持：newUserOnly（limit 含「新用户」）、validity（等于指定值）、platforms（平台白名单）
-  const EXCLUSIVE_RULES = {
-    newUserOnly: false,   // true = 标「限新用户」的码算独家
-    validity: '',         // 例如 '长期' = validity 为该值的码算独家
-    platforms: []         // 例如 ['Spaceship'] = 这些平台的码都算独家
-  };
+  // 列表默认按活动价从低到高（便宜的在上），点表头「活动价」翻转方向
+  let couponSortDir = 'asc';
 
-  // 判定一条码是否本站独家：数据里显式 exclusive 优先，否则按规则
-  function isCouponExclusive(c) {
-    if (typeof c.exclusive === 'boolean') return c.exclusive;
-    if (EXCLUSIVE_RULES.newUserOnly && /新用户/.test(c.limit || '')) return true;
-    if (EXCLUSIVE_RULES.validity && c.validity === EXCLUSIVE_RULES.validity) return true;
-    if (EXCLUSIVE_RULES.platforms.length && EXCLUSIVE_RULES.platforms.indexOf(c.platform) !== -1) return true;
-    return false;
+  // 跨币种排序：$ 按 1:7.1 折算成人民币再比较，只影响顺序，不改变展示的价格
+  const USD_TO_CNY = 7.1;
+  function couponPriceValue(c) {
+    const m = String(c.price || '').match(/([¥$])\s*([\d.]+)/);
+    if (!m) return Number.MAX_SAFE_INTEGER;
+    const n = parseFloat(m[2]);
+    if (!isFinite(n)) return Number.MAX_SAFE_INTEGER;
+    return m[1] === '$' ? n * USD_TO_CNY : n;
   }
 
-  const couponIds = ['couponQ', 'couponTld', 'couponCountry', 'couponPlatform', 'couponType', 'couponDiscount', 'couponExclusive'];
+  const couponIds = ['couponQ', 'couponTld', 'couponCountry', 'couponPlatform', 'couponType', 'couponDiscount'];
 
   // 中文口令判断：纯中文词组是阿里云这类厂商的口令，不能当英文码处理
   const CN_CODE_RE = /[\u3400-\u9fff]/;
@@ -828,7 +814,6 @@
     const platform = $('couponPlatform').value;
     const type = $('couponType').value;
     const min = Number($('couponDiscount').value || 0);
-    const exclusive = $('couponExclusive').value;
 
     return LOCAL_COUPONS.filter((c) => {
       if (!isListableCoupon(c)) return false; // 只有占位说明、既没口令也不直降的一律不进列表
@@ -838,9 +823,6 @@
       if (platform && COUPON_PLATFORM_SLUGS[c.platform] !== platform) return false;
       if (type && c.type !== type) return false;
       if (Number(c.discount || 0) < min) return false;
-      const isExclusive = isCouponExclusive(c);
-      if (exclusive === 'yes' && !isExclusive) return false;
-      if (exclusive === 'no' && isExclusive) return false;
       if (!q) return true;
       const haystack = [c.platform, c.country, c.type, c.code, c.price, c.original, c.limit, c.note,
         isNoCodeDeal(c) ? '无需码' : '']
@@ -853,7 +835,7 @@
   // 规则：
   //   平台 → 直接按这家收窄（哪怕本站没收录它的码）
   //   国家 → 按注册商归属收窄（中国 = 全量国内厂商，不是只有有码的那家）
-  //   类型 / 幅度 / 独家 → 只筛优惠码列表，不收窄比价表（否则会莫名其妙只剩一家）
+  //   类型 / 幅度 → 只筛优惠码列表，不收窄比价表（否则会莫名其妙只剩一家）
   function getActiveSlugs() {
     const country = $('couponCountry').value;
     const platform = $('couponPlatform').value;
@@ -897,14 +879,6 @@
   }
 
   function initCoupons() {
-    // 没有收录任何独家码时，整块「本站独家」筛选都不显示；等有独家再出现
-    // demo 标记的条目（演示用假码）不算，避免测试数据把筛选带出来
-    const exclusiveWrap = $('exclusiveFilter');
-    if (exclusiveWrap) {
-      const hasExclusive = LOCAL_COUPONS.some((c) => !c.demo && isCouponExclusive(c));
-      exclusiveWrap.style.display = hasExclusive ? '' : 'none';
-      if (!hasExclusive) $('couponExclusive').value = '';
-    }
     if (!LOCAL_COUPONS.length) return;
     let tlds = [];
     LOCAL_COUPONS.forEach((c) => { tlds = tlds.concat(c.tlds || []); });
@@ -921,6 +895,16 @@
       $(id).addEventListener('input', handler);
       $(id).addEventListener('change', handler);
     });
+    const sortBtn = $('couponSortBtn');
+    if (sortBtn) {
+      syncSortBtn(sortBtn);
+      sortBtn.addEventListener('click', () => {
+        couponSortDir = couponSortDir === 'asc' ? 'desc' : 'asc';
+        couponPage = 1;
+        syncSortBtn(sortBtn);
+        renderCoupons();
+      });
+    }
     $('couponRows').addEventListener('click', (ev) => {
       const btn = ev.target.closest('.coupon-copy');
       if (!btn) return;
@@ -982,12 +966,6 @@
       + (c.type === '续费' ? ' renew' : (c.type === '转入' ? ' transfer' : ''));
     typeTag.textContent = c.type;
     tags.appendChild(typeTag);
-    if (isCouponExclusive(c)) {
-      const ex = document.createElement('span');
-      ex.className = 'coupon-type exclusive';
-      ex.textContent = '本站独家';
-      tags.appendChild(ex);
-    }
     tdPlat.appendChild(tags);
 
     if (c.link) {
@@ -1107,14 +1085,30 @@
     return tr;
   }
 
+  // 表头排序按钮的箭头与提示
+  function syncSortBtn(btn) {
+    const asc = couponSortDir !== 'desc';
+    const arrow = btn.querySelector('.sort-arrow');
+    if (arrow) arrow.textContent = asc ? '↑' : '↓';
+    btn.classList.toggle('desc', !asc);
+    btn.title = asc ? '当前按活动价从低到高，点一下改成从高到低' : '当前按活动价从高到低，点一下改回从低到高';
+  }
+
   function renderCoupons() {
+    const dir = couponSortDir === 'desc' ? -1 : 1;
+    const NO_PRICE = Number.MAX_SAFE_INTEGER;
     const list = getFilteredCoupons().slice().sort((a, b) => {
-      const ca = a.country === '中国' ? 0 : 1;
-      const cb = b.country === '中国' ? 0 : 1;
-      if (ca !== cb) return ca - cb;
+      const pa = couponPriceValue(a);
+      const pb = couponPriceValue(b);
+      // 解析不出价格的（比如「—」）不管升序降序都垫底
+      if (pa === NO_PRICE || pb === NO_PRICE) {
+        if (pa === pb) return a.platform.localeCompare(b.platform);
+        return pa === NO_PRICE ? 1 : -1;
+      }
+      if (pa !== pb) return (pa - pb) * dir;
+      // 价格一样时按平台名、类型排，保证顺序稳定
       if (a.platform !== b.platform) return a.platform.localeCompare(b.platform);
-      if (a.type !== b.type) return a.type === '注册' ? -1 : 1;
-      return Number(b.discount || 0) - Number(a.discount || 0);
+      return String(a.type).localeCompare(String(b.type));
     });
 
     // 分页：每页 COUPON_PAGE_SIZE 条，筛选后自动回到第一页

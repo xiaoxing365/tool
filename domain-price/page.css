@@ -110,11 +110,6 @@
   .promo-instr a { color: #2563eb; text-decoration: none; }
   .promo-instr a:hover { text-decoration: underline; }
   .promo-price-row { font-size: 14px; font-weight: 600; color: #111827; }
-  .promo-exclusive {
-    display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px;
-    background: #fef3c7; color: #b45309; border: 1px solid #fcd34d;
-    font-size: 11px; font-weight: 600; vertical-align: middle;
-  }
   .promo-price-cny { font-size: 12px; color: #9ca3af; font-weight: 400; margin-left: 6px; }
   .promo-code-row { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .promo-code-tag {
@@ -151,6 +146,15 @@
     text-align: left; padding: 10px 12px; background: #f9fafb; font-weight: 600; color: #374151;
     border-bottom: 1px solid #e5e7eb; white-space: nowrap;
   }
+  .coupon-table thead th.sortable-th { padding: 0 12px; }
+  .sort-btn {
+    display: inline-flex; align-items: center; gap: 3px; width: 100%;
+    padding: 10px 0; border: 0; background: none; cursor: pointer;
+    font: inherit; color: inherit; text-align: left;
+  }
+  .sort-btn:hover { color: #2563eb; }
+  .sort-btn .sort-arrow { font-size: 11px; line-height: 1; color: #2563eb; }
+  .sort-btn.desc .sort-arrow { color: #dc2626; }
   .coupon-table tbody td { padding: 11px 12px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
   .coupon-table tbody tr:hover { background: #f8fafc; }
   .coupon-table tbody tr:last-child td { border-bottom: none; }
@@ -171,7 +175,6 @@
   }
   .coupon-type.renew { background: #ecfdf5; color: #059669; }
   .coupon-type.transfer { background: #e0f2fe; color: #0369a1; }
-  .coupon-type.exclusive { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
   .coupon-link { font-size: 11.5px; color: #2563eb; text-decoration: none; white-space: nowrap; }
   .coupon-link:hover { text-decoration: underline; }
   .coupon-tlds { font-size: 12px; color: #4b5563; line-height: 1.6; white-space: normal; }

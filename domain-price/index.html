@@ -130,9 +130,9 @@
 
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/theme.css">
-<link rel="stylesheet" href="page.css?v=20261204-08c2db">
+<link rel="stylesheet" href="page.css?v=20261204-31ba0e">
   <script src="../assets/site-shared.js" defer></script>
-<script src="coupons.js?v=20261204-eb368a"></script>
+<script src="coupons.js?v=20261204-4c41f3"></script>
 </head>
 <body>
 <div class="container">
@@ -209,14 +209,6 @@
             <option value="50">50% 以上</option>
           </select>
         </div>
-        <div id="exclusiveFilter" style="display:none;">
-          <label for="couponExclusive">本站独家</label>
-          <select id="couponExclusive">
-            <option value="">全部</option>
-            <option value="yes">只看本站独家</option>
-            <option value="no">排除本站独家</option>
-          </select>
-        </div>
       </div>
     </section>
 
@@ -272,7 +264,7 @@
               <th>优惠码</th>
               <th>有效期</th>
               <th>原价</th>
-              <th>活动价</th>
+              <th class="sortable-th"><button type="button" class="sort-btn" id="couponSortBtn">活动价 <span class="sort-arrow">↑</span></button></th>
               <th>限制 / 说明</th>
             </tr>
           </thead>
@@ -284,7 +276,8 @@
       <p class="coupon-tip">
         <span class="tip-strong">除「哪煮米」实时优惠码外，本站收录的优惠码更新周期不固定，一般一周到半个月、最长一个月更新一次。</span><br>
         <span class="tip-warn">若发现优惠码无法使用，请及时在页脚邮箱 <a href="mailto:mcxiaoxing365@163.com">mcxiaoxing365@163.com</a> 联系站长！</span><br>
-        <span>优惠码列写「无需码」的，是官网把活动价直接标好的直降活动，结算时自动生效，不用输入口令。</span>
+        <span>优惠码列写「无需码」的，是官网把活动价直接标好的直降活动，结算时自动生效，不用输入口令。</span><br>
+        <span>列表默认按活动价从低到高（便宜的在上），点表头「活动价」可翻转；美元按 1 : 7.1 折算成人民币比较。</span>
       </p>
     </section>
   </main>
@@ -296,7 +289,7 @@
   <h2>怎么用</h2>
   <ol>
     <li>输入域名后缀，例如 com、net、io、co.uk 后点查询；上面「热门后缀」表里点任意一行也能直接查它的最低价。</li>
-    <li>查价模式只显示这个后缀的比价表，优惠码长表会先收起来，避免刷屏；点某行的「券」看这家注册商的可用优惠，本站独家会在弹窗里标出来。</li>
+    <li>查价模式只显示这个后缀的比价表，优惠码长表会先收起来，避免刷屏；点某行的「券」看这家注册商的可用优惠。</li>
     <li>用「按注册 / 按续费 / 按转入」切换排序，重点看续费价；平台、国家、类型、幅度都能把比价表收窄到几家。</li>
     <li>想浏览全部优惠码就点「← 返回热门」，按行查看有效期、原价与活动价，点「复制」直接拿走码。</li>
   </ol>
@@ -357,6 +350,6 @@
 
 <!-- 注册商列表数据 -->
 <script src="registrars.js?v=20261204-7bbcbc"></script>
-<script src="app.js?v=20261204-1de753"></script>
+<script src="app.js?v=20261204-6cc2e4"></script>
 </body>
 </html>
