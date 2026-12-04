@@ -1290,17 +1290,8 @@
   }
 
   // 筛选变化后同步比价区：后缀变了就重新查价，其余情况重新过滤比价表
+  // 查价模式下优惠码大表一直是收起的，具体码点价格旁的「券」看弹窗
   function onFilterChanged(id) {
-    // 查价模式下优惠码区是收起的，改了「关键词 / 优惠幅度」却看不到任何变化，
-    // 所以这两项一有值就把优惠码列表放出来，清空后重新收起
-    if (id === 'couponQ' || id === 'couponDiscount') {
-      if (resultSection.style.display !== 'none') {
-        const kw = ($('couponQ').value || '').trim();
-        const min = couponDiscountValue();
-        couponSection.style.display = (kw || min > 0) ? '' : 'none';
-      }
-    }
-
     if (id === 'couponTld') {
       const tld = $('couponTld').value.replace(/^\./, '').trim();
       if (tld) {
@@ -1343,7 +1334,7 @@
     if (min > 0) {
       hint.textContent = (slugs && discountNarrowHit)
         ? '优惠幅度 ≥' + min + '%' + (typeLabel ? '（' + typeLabel + '）' : '')
-          + '：比价表只保留有对应优惠码的 ' + shown + ' 家注册商，完整优惠码见下方列表（幅度改回「不限幅度」看全部）。'
+          + '：比价表只保留有对应优惠码的 ' + shown + ' 家注册商，点价格旁的「券」看具体码（幅度改回「不限幅度」看全部）。'
         : '优惠幅度 ≥' + min + '%' + (typeLabel ? '（' + typeLabel + '）' : '')
           + '：本站没有' + (currentDomain ? ' .' + currentDomain : '') + ' 符合条件的优惠码，比价表未收窄。';
       hint.style.display = 'block';
