@@ -415,10 +415,10 @@
       resultEmpty.style.display = 'none';
     } else {
       tableWrapper.style.display = 'none';
-      resultEmpty.textContent = keyword
-        ? '没有注册商匹配「' + $('couponQ').value.trim() + '」。关键词同时作用于下面的优惠码列表，换成平台名（如阿里云）或后缀再试。'
-        : (couponDiscountValue() > 0
-          ? '没有注册商在 .' + currentDomain + ' 提供 ' + couponDiscountValue() + '% 以上的优惠码；幅度改回「不限幅度」即可看全部报价。'
+      resultEmpty.textContent = couponDiscountValue() > 0
+        ? '没有对应优惠幅度的注册商。把「优惠幅度」改回「不限幅度」，就能看到全部注册商报价。'
+        : (keyword
+          ? '没有注册商匹配「' + $('couponQ').value.trim() + '」。关键词同时作用于下面的优惠码列表，换成平台名（如阿里云）或后缀再试。'
           : '当前筛选条件下，这些注册商在 .' + currentDomain + ' 没有报价；平台改回「全部平台」、国家改回「全球」即可看全部。');
       resultEmpty.style.display = 'block';
     }
@@ -914,20 +914,15 @@
         if (slug) hits[slug] = true;
       });
       const hitList = Object.keys(hits);
-      if (hitList.length) {
-        if (slugSet) {
-          // 与平台 / 国家取交集；交集为空时以平台选择为准，免得表格变成空白
-          const both = {};
-          Object.keys(slugSet).forEach((slug) => { if (hits[slug]) both[slug] = true; });
-          if (Object.keys(both).length) {
-            slugSet = both;
-            discountNarrowHit = true;
-          }
-        } else {
-          slugSet = hits;
-          discountNarrowHit = true;
-        }
+      if (slugSet) {
+        // 与平台 / 国家取交集：交集为空就返回空集合，让比价表显示「没有对应优惠幅度的注册商」
+        const both = {};
+        Object.keys(slugSet).forEach((slug) => { if (hits[slug]) both[slug] = true; });
+        slugSet = both;
+      } else {
+        slugSet = hits;
       }
+      discountNarrowHit = hitList.length > 0 && Object.keys(slugSet).length > 0;
     }
     return slugSet;
   }
@@ -1350,11 +1345,13 @@
     const min = couponDiscountValue();
     const typeLabel = $('couponType').value;
     if (min > 0) {
-      hint.textContent = (slugs && discountNarrowHit)
-        ? '优惠幅度 ≥' + min + '%' + (typeLabel ? '（' + typeLabel + '）' : '')
-          + '：比价表只保留有对应优惠码的 ' + shown + ' 家注册商，点价格旁的「券」看具体码（幅度改回「不限幅度」看全部）。'
-        : '优惠幅度 ≥' + min + '%' + (typeLabel ? '（' + typeLabel + '）' : '')
-          + '：本站没有' + (currentDomain ? ' .' + currentDomain : '') + ' 符合条件的优惠码，比价表未收窄。';
+      // 没有对应幅度的注册商时，表格本身会显示空态文案，这里不再多嘴
+      if (!slugs || !discountNarrowHit) {
+        hint.style.display = 'none';
+        return;
+      }
+      hint.textContent = '优惠幅度 ≥' + min + '%' + (typeLabel ? '（' + typeLabel + '）' : '')
+        + '：比价表只保留有对应优惠码的 ' + shown + ' 家注册商，点价格旁的「券」看具体码（幅度改回「不限幅度」看全部）。';
       hint.style.display = 'block';
       return;
     }
