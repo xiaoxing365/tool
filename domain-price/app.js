@@ -1038,24 +1038,28 @@
           or.textContent = '或';
           group.appendChild(or);
         }
+        // 每个码单独占一行：码 + 复制按钮，避免第二个码的按钮掉到上一行码下面
+        const line = document.createElement('span');
+        line.className = 'code-line';
         const isCN = CN_CODE_RE.test(code);
         if (isCN) {
           const cnTag = document.createElement('span');
           cnTag.className = 'code-cn-tag';
           cnTag.textContent = '中文口令';
           cnTag.title = '原样粘贴到结算页，别翻译、别加空格';
-          group.appendChild(cnTag);
+          line.appendChild(cnTag);
         }
         const chip = document.createElement('span');
         chip.className = 'code-chip' + (isCN ? ' cn' : '');
         chip.textContent = code;
-        group.appendChild(chip);
+        line.appendChild(chip);
         const copy = document.createElement('button');
         copy.type = 'button';
         copy.className = 'coupon-copy';
         copy.dataset.code = code;
         copy.textContent = '复制';
-        group.appendChild(copy);
+        line.appendChild(copy);
+        group.appendChild(line);
       });
       tdCode.appendChild(group);
     }

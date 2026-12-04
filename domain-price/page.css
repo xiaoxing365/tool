@@ -181,8 +181,11 @@
   .coupon-tlds { font-size: 12px; color: #4b5563; line-height: 1.6; white-space: normal; }
   .coupon-code-cell { min-width: 240px; }
   .coupon-code-cell .code-chip { white-space: nowrap; }
-  .code-chip-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
-  .code-or { color: #9ca3af; font-size: 12px; }
+  /* 多码合并：每个码一行，码后跟「复制」，「或」单独一行排在两行之间 */
+  .code-chip-group { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .code-line { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .code-line .coupon-copy { margin-left: 0; }
+  .code-or { color: #9ca3af; font-size: 11px; line-height: 1.2; padding-left: 2px; }
   .code-chip {
     display: inline-block; padding: 2px 8px; border-radius: 6px; border: 1px dashed #93c5fd;
     background: #eff6ff; color: #2563eb; font-family: "SF Mono", Consolas, monospace;
