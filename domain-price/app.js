@@ -384,7 +384,8 @@
     });
     const hintEl = $('orderHint');
     if (hintEl) {
-      hintEl.textContent = '按「' + ORDER_LABELS[order] + '」从低到高排序 · 在筛选区「优惠类型」里切换';
+      hintEl.textContent = '按「' + ORDER_LABELS[order] + '」从低到高排序 · 在筛选区「优惠类型」里切换'
+        + ' · 「券价」是本站收录优惠码的价格，点「券」可复制';
     }
 
     const rows = list.map((row) => {
@@ -450,15 +451,32 @@
       return '<td class="' + cellClass + '"><span class="na">不适用</span></td>';
     }
 
+    const effNum = toNumber(effVal);
+    const isCny = /^[¥￥]|cny|rmb|人民币/i.test(sign + ' ' + String(row.currency || ''));
+
+    // 本站收录的码：比接口到手价还便宜时，单独标一行「券价」，别让它只藏在弹窗里
+    const localCoupons = findLocalCoupons(row.registrar, currentDomain, type);
+    let bestCoupon = null;
+    let bestVal = Number.MAX_SAFE_INTEGER;
+    localCoupons.forEach((c) => {
+      const v = couponPriceValue(c);
+      if (v < bestVal) { bestVal = v; bestCoupon = c; }
+    });
+    const hasCheaperCoupon = !!bestCoupon && bestVal !== Number.MAX_SAFE_INTEGER
+      && (!isFinite(effNum) || bestVal < effNum - 0.01);
+
     let html = '<span class="eff-price">¥ ' + formatNum(effVal) + '</span>';
 
-    // 标准价对照
-    if (!isNA(cnyVal)) {
+    if (hasCheaperCoupon) {
+      html += '<span class="coupon-price" title="本站收录优惠码的价格，以后缀页活动为准">券价 '
+        + escapeHtml(String(bestCoupon.price || '').trim()) + '</span>';
+    } else if (!isNA(cnyVal) && formatNum(cnyVal) !== formatNum(effVal)) {
+      // 标准价对照：四舍五入后和到手价一样就不显示（避免「¥86 原价 ¥86」）
       html += '<span class="orig-price">原价 ¥ ' + formatNum(cnyVal) + '</span>';
     }
 
-    // 原币种对照
-    if (!isNA(origVal)) {
+    // 原币种对照：人民币的金额上面已经印过了，只有外币才需要再列一行
+    if (!isNA(origVal) && !isCny) {
       html += '<span class="orig-currency">' + escapeHtml(sign) + formatNum(origVal) + '</span>';
     }
 
@@ -468,7 +486,7 @@
     if (pc && typeof pc === 'object') {
       hasPromo = !!pc[type];
     }
-    if (!hasPromo && findLocalCoupons(row.registrar, currentDomain, type).length) {
+    if (!hasPromo && localCoupons.length) {
       hasPromo = true;
     }
     if (hasPromo) {

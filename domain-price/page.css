@@ -71,6 +71,7 @@
   .price-cell { white-space: nowrap; }
   .eff-price { font-weight: 600; color: #111827; font-size: 14px; }
   .orig-price { font-size: 11px; color: #9ca3af; margin-left: 4px; }
+  .coupon-price { font-size: 11px; color: #d97706; margin-left: 4px; }
   .orig-currency { font-size: 11px; color: #b0b7c3; margin-left: 4px; }
   .na { color: #9ca3af; font-size: 12px; }
   .promo-btn {
