@@ -23,7 +23,7 @@
  *   link        官方页面
  *   exclusive   本站独家标记（可选；true 时显示「本站独家」徽章并可按此筛选）
  *
- * 数据核对日期：2026-12-03。优惠码随时可能失效，请以结账页为准。
+ * 数据核对日期：2026-12-04。优惠码随时可能失效，请以结账页为准。
  */
 window.DOMAIN_COUPONS = [
   {
@@ -246,5 +246,68 @@ window.DOMAIN_COUPONS = [
     limit: '中文口令，仅 .xin 普通词续费；溢价词请用「抱诚守信」',
     note: '官方只标「以结算页为准」；第三方比价快照显示口令后约 39 元/年，实际价格请先输口令看订单页。',
     link: 'https://wanwang.aliyun.com/'
+  },
+
+  /* ===== 聚名网（juming.com，人民币计价，活动码） ===== */
+  {
+    platform: '聚名网', country: '中国', tlds: ['.com'], type: '注册', code: 'JM88',
+    price: '¥51 首年', original: '¥81', discount: 37, validity: '限时',
+    limit: '注册后在「我有优惠码」或订单优惠码处填写；活动码，通常每账号一次',
+    note: '聚名 818 大促页（2026-08-12 发布）标价：.com 首年 81 → 51 元。官方未写结束日期，结账页不再减价即活动已结束；续费 89 元/年。',
+    link: 'https://www.juming.com/regym.htm'
+  },
+  {
+    platform: '聚名网', country: '中国', tlds: ['.cn'], type: '注册', code: 'JM88',
+    price: '¥19 首年', original: '¥39', discount: 51, validity: '限时',
+    limit: '同上，中文域名与溢价词可能不适用',
+    note: '.cn 首年 39 → 19 元，约 4.9 折；续费 42 元/年。',
+    link: 'https://www.juming.com/regym.htm'
+  },
+  {
+    platform: '聚名网', country: '中国', tlds: ['.top'], type: '注册', code: 'JM88',
+    price: '¥10 首年', original: '¥20', discount: 50, validity: '限时',
+    limit: '同上，.top 普通词',
+    note: '.top 首年 20 → 10 元，5 折；续费涨到 39 元/年，只适合首年。',
+    link: 'https://www.juming.com/regym.htm'
+  },
+  {
+    platform: '聚名网', country: '中国', tlds: ['.com'], type: '转入', code: 'JM88',
+    price: '¥59', original: '¥89', discount: 34, validity: '限时',
+    limit: '转入订单填写优惠码；转入成功后需在聚名续费',
+    note: '转入价含一年续期，89 → 59 元；转入前确认域名已解锁并拿到转移码。',
+    link: 'https://www.juming.com/regym.htm'
+  },
+  {
+    platform: '聚名网', country: '中国', tlds: ['.cn'], type: '转入', code: 'JM88',
+    price: '¥22', original: '¥42', discount: 48, validity: '限时',
+    limit: '转入订单填写优惠码',
+    note: '.cn 转入 42 → 22 元，约 5.2 折；.cn 转入需双方实名信息一致。',
+    link: 'https://www.juming.com/regym.htm'
+  },
+
+  /* ===== 本站专属码（站长与聚名约定，非公开活动） ===== */
+  {
+    platform: '聚名网', country: '中国', tlds: ['.com'], type: '注册', code: 'JM26',
+    price: '¥56 首年', original: '¥81', discount: 31, validity: '限时',
+    exclusive: true,
+    limit: '本站专属码，注册时在「我有优惠码」处填写 JM26；可用次数以订单页为准',
+    note: '专属价：.com 首年 56 元。续费按标价 89 元/年；若订单页不认此码，请用页脚邮箱告诉站长。',
+    link: 'https://www.juming.com/regym.htm'
+  },
+  {
+    platform: '聚名网', country: '中国', tlds: ['.cn'], type: '注册', code: 'JM26',
+    price: '¥19 首年', original: '¥39', discount: 51, validity: '限时',
+    exclusive: true,
+    limit: '本站专属码，注册时填写 JM26；中文域名与溢价词可能不适用',
+    note: '专属价：.cn 首年 19 元。续费按标价 42 元/年。',
+    link: 'https://www.juming.com/regym.htm'
+  },
+  {
+    platform: '聚名网', country: '中国', tlds: ['.top'], type: '注册', code: 'JM26',
+    price: '¥10 首年', original: '¥20', discount: 50, validity: '限时',
+    exclusive: true,
+    limit: '本站专属码，注册时填写 JM26；.top 普通词',
+    note: '专属价：.top 首年 10 元。续费按标价 39 元/年，长期持有不划算。',
+    link: 'https://www.juming.com/regym.htm'
   }
 ];

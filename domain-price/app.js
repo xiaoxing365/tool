@@ -20,7 +20,7 @@
     'Dynadot': 'dynadot', 'Name.com': 'namecom', 'NameSilo': 'namesilo',
     'GoDaddy': 'godaddy', 'Wix': 'wix', 'Network Solutions': 'networksolutions',
     'Hostinger': 'hostinger',
-    '阿里云万网': 'aliyun'
+    '阿里云万网': 'aliyun', '聚名网': 'juming'
   };
   // 哪煮米收录的全部注册商（slug 与接口对齐）。平台筛选用全量，不受优惠码收录范围限制。
   // 注册商全量列表在 registrars.js 里维护（window.DOMAIN_REGISTRARS）
