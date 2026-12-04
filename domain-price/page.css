@@ -124,6 +124,7 @@
   }
   .promo-code-tag:hover { background: #e5e7eb; }
   .promo-code-tag.auto { background: #ecfdf5; border-color: #a7f3d0; color: #047857; cursor: default; }
+  .promo-code-tag.none { background: #f3f4f6; border-color: #d1d5db; color: #4b5563; cursor: default; font-family: inherit; }
   .promo-limit { font-size: 12px; color: #d97706; margin-top: 4px; }
   .promo-instr { font-size: 12px; color: #9ca3af; margin-top: 4px; line-height: 1.5; }
   .promo-orig { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #6b7280; }
@@ -184,6 +185,15 @@
   .code-chip.cn {
     font-family: inherit; letter-spacing: 0; font-weight: 600;
     color: #b45309; background: #fffbeb; border-color: #fcd34d; border-style: solid;
+  }
+  .code-chip.none {
+    font-family: inherit; letter-spacing: 0; font-weight: 600;
+    color: #4b5563; background: #f3f4f6; border-color: #d1d5db; border-style: solid;
+  }
+  .code-none-tag {
+    display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+    background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0;
+    font-size: 11px; font-weight: 600; vertical-align: middle; white-space: nowrap;
   }
   .code-cn-tag {
     display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px;

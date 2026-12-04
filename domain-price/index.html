@@ -105,7 +105,15 @@
       "name": "新客券为什么没有收录？",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "新客券是登录后在活动页点「领取」的券，没有可以输入的口令，结算时自动抵扣，只有价格没有码。优惠码列表里每一行都是能直接粘贴到结算页的口令，所以这类券不列。"
+        "text": "新客券要在活动页登录点「领取」、绑定账号后才生效，既没有能粘贴到结算页的口令，也不是人人可见的直降价，所以不列。列表里要么是能直接粘的口令，要么是标了「无需码」的官网直降。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "「无需码」是什么意思？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "这类活动官网已经把首年价标好了，结算时自动按活动价，不用在结算页输入任何口令。多见于注册商的限时首年特价，个别还要求一次买满多年才享（比如 Hostinger 的 .com 首年 $0.01 要锁定 3 年期）。这类只适合首年，续费按原价，下单前先看「限制 / 说明」列。"
       }
     },
     {
@@ -122,9 +130,9 @@
 
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/theme.css">
-<link rel="stylesheet" href="page.css?v=20261204">
+<link rel="stylesheet" href="page.css?v=20261204-08c2db">
   <script src="../assets/site-shared.js" defer></script>
-<script src="coupons.js?v=20261204"></script>
+<script src="coupons.js?v=20261204-eb368a"></script>
 </head>
 <body>
 <div class="container">
@@ -244,7 +252,7 @@
       <h2>优惠码（只收可直接输入使用的码）</h2>
       <div class="coupon-bar">
         <span id="couponCount"></span>
-        <span>数据核对：2026-12-03 · 以结账页为准</span>
+        <span>数据核对：2026-12-04 · 以结账页为准</span>
       </div>
       <div class="table-wrapper">
         <table class="coupon-table" id="couponTable">
@@ -275,7 +283,8 @@
       <div class="pager" id="couponPager" style="display:none;"></div>
       <p class="coupon-tip">
         <span class="tip-strong">除「哪煮米」实时优惠码外，本站收录的优惠码更新周期不固定，一般一周到半个月、最长一个月更新一次。</span><br>
-        <span class="tip-warn">若发现优惠码无法使用，请及时在页脚邮箱 <a href="mailto:mcxiaoxing365@163.com">mcxiaoxing365@163.com</a> 联系站长！</span>
+        <span class="tip-warn">若发现优惠码无法使用，请及时在页脚邮箱 <a href="mailto:mcxiaoxing365@163.com">mcxiaoxing365@163.com</a> 联系站长！</span><br>
+        <span>优惠码列写「无需码」的，是官网把活动价直接标好的直降活动，结算时自动生效，不用输入口令。</span>
       </p>
     </section>
   </main>
@@ -283,7 +292,7 @@
   <!-- CONTENT:START -->
 <section class="tool-content card">
   <h2>关于 域名注册价格比价</h2>
-  <p>注册、续费和转入价格经常不是同一个数，不同注册商之间也差很多。这个工具按域名后缀查询各注册商的价格快照，点「券」还能看到哪煮米实时券和本站收录的长期码。筛选区覆盖哪煮米收录的全部注册商（含聚名、易名这类小众平台），国内外都有；优惠码只收「能在结账页直接输入」的口令，领取式新客券、付费券和纯活动价不收录。</p>
+  <p>注册、续费和转入价格经常不是同一个数，不同注册商之间也差很多。这个工具按域名后缀查询各注册商的价格快照，点「券」还能看到哪煮米实时券和本站收录的长期码。筛选区覆盖哪煮米收录的全部注册商（含聚名、易名这类小众平台），国内外都有；优惠码收两类：能直接粘贴到结账页的口令，以及官网把活动价标好、结算时自动降价的免码活动（列表里标「无需码」）；领取式新客券和付费券不收录。</p>
   <h2>怎么用</h2>
   <ol>
     <li>输入域名后缀，例如 com、net、io、co.uk 后点查询；上面「热门后缀」表里点任意一行也能直接查它的最低价。</li>
@@ -303,7 +312,9 @@
   <h3>券弹窗里重复的码是怎么回事？</h3>
   <p>同一个券码如果哪煮米接口和本站优惠码表都收录，会合并成一条并标注两个来源，不会重复显示。</p>
   <h3>新客券为什么没有收录？</h3>
-  <p>新客券是登录后在活动页点「领取」的券，没有可以输入的口令，结算时自动抵扣，只有价格没有码。优惠码列表里每一行都是能直接粘贴到结算页的口令，所以这类券不列。</p>
+  <p>新客券要在活动页登录点「领取」、绑定账号后才生效，既没有能粘贴到结算页的口令，也不是人人可见的直降价，所以不列。列表里要么是能直接粘的口令，要么是标了「无需码」的官网直降。</p>
+  <h3>「无需码」是什么意思？</h3>
+  <p>这类活动官网已经把首年价标好了，结算时自动按活动价，不用在结算页输入任何口令。多见于注册商的限时首年特价，个别还要求一次买满多年才享（比如 Hostinger 的 .com 首年 $0.01 要锁定 3 年期）。这类只适合首年，续费按原价，下单前先看「限制 / 说明」列。</p>
   <h3>为什么有的优惠码是中文？</h3>
   <p>阿里云这类国内厂商的优惠口令本身就是一串中文词组，结算页原样粘贴即可，不要翻译、不要加空格。标注「中文口令」的就是这种，复制时连中文一起复制。</p>
   <p class="updated">最后更新：2026-12-04</p>
@@ -345,7 +356,7 @@
 <div id="copyToast" class="copy-toast"></div>
 
 <!-- 注册商列表数据 -->
-<script src="registrars.js?v=20261204"></script>
-<script src="app.js?v=20261204"></script>
+<script src="registrars.js?v=20261204-7bbcbc"></script>
+<script src="app.js?v=20261204-1de753"></script>
 </body>
 </html>

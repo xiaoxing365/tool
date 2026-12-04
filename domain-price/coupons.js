@@ -2,18 +2,22 @@
  * 域名优惠码数据源（国内 + 国外注册商）
  * 由 /domain-price/ 页面的优惠码行列表使用
  *
- * 收录原则：只收「能在结账页直接输入/粘贴」的码。
- *   - 领取式新客券、需认证领取的券（没有可输入的码）不收
- *   - 付费购买的券不收
- *   - 只有活动价、没有口令的不收
- * 判断方式：code 里出现括号就视为占位说明，页面渲染时会再过滤一次。
+ * 收录原则：
+ *   1. 能在结账页直接输入/粘贴的口令 → 收，code 写口令原文
+ *   2. 官网明确标价、结算时自动降价的「免码活动」→ 也收，code 留空并标 noCode: true，
+ *      页面在「优惠码」列显示「无需码」
+ *   3. 领取式新客券（登录后点领取、既没口令也不直接降价）→ 不收
+ *   4. 付费购买的券 → 不收
+ *   5. 溢价词专享、需要额外条件的活动 → 不收
+ * 判断方式：code 为空即「无需码」；code 里出现括号视为占位说明，页面渲染时会再过滤一次。
  *
  * 字段说明：
  *   platform    平台名
  *   country     平台所属国家/地区
  *   tlds        适用后缀数组，便于按后缀筛选
- *   type        注册 / 续费
- *   code        优惠码（纯中文的会自动标成「中文口令」）
+ *   type        注册 / 续费 / 转入
+ *   code        优惠码（纯中文的会自动标成「中文口令」；留空表示无需码直降）
+ *   noCode      无码直降活动标记（可选；true 时优惠码列显示「无需码」）
  *   price       活动价 / 到手价（美元或人民币，以结账页为准）
  *   original    原价（标价，用来对比活动价）
  *   discount    近似折扣百分比，用于按优惠大小筛选
@@ -302,5 +306,70 @@ window.DOMAIN_COUPONS = [
     limit: '本站专属码，注册时填写 JM26；.top 普通词',
     note: '专属价：.top 首年 10 元。续费按标价 39 元/年，长期持有不划算。',
     link: 'https://www.juming.com/regym.htm'
+  },
+
+  /* ===== 免码直降活动（2026-12-04 核对官网，结算自动降价，不用输口令） ===== */
+  {
+    platform: 'Spaceship', country: '美国', tlds: ['.shop'], type: '注册', code: '', noCode: true,
+    price: '$0.70 首年', original: '$31.05', discount: 98, validity: '长期',
+    limit: '每客户 1 个；首年注册，溢价词不适用',
+    note: '官网促销页直接标价，结算自动生效，无需优惠码。续费约 $31.05/年，只适合首年占位。',
+    link: 'https://www.spaceship.com/promos/'
+  },
+  {
+    platform: 'Spaceship', country: '美国', tlds: ['.site'], type: '注册', code: '', noCode: true,
+    price: '$0.98 首年', original: '$15.08', discount: 94, validity: '长期',
+    limit: '每客户 1 个；首年注册，溢价词不适用',
+    note: '官网促销页直接标价，无需优惠码。续费约 $15.08/年。',
+    link: 'https://www.spaceship.com/promos/'
+  },
+  {
+    platform: 'Spaceship', country: '美国', tlds: ['.org'], type: '注册', code: '', noCode: true,
+    price: '$6.65 首年', original: '$11.39', discount: 42, validity: '长期',
+    limit: '每客户 1 个；首年注册',
+    note: '官网促销页直接标价，无需优惠码；续费约 $11.39/年。',
+    link: 'https://www.spaceship.com/promos/'
+  },
+  {
+    platform: 'Hostinger', country: '立陶宛', tlds: ['.com'], type: '注册', code: '', noCode: true,
+    price: '$0.01 首年', original: '$19.99', discount: 99, validity: '限时',
+    limit: '仅新客户；必须一次选 3 年期结账，首年才 $0.01',
+    note: '官网 Cyber Week 直降，无需优惠码。前提是锁定 3 年：后两年按 $19.99/年计，实际总支出以购物车合计为准。',
+    link: 'https://www.hostinger.com/domain-name-search'
+  },
+  {
+    platform: 'Hostinger', country: '立陶宛', tlds: ['.shop'], type: '注册', code: '', noCode: true,
+    price: '$0.99 首年', original: '$39.99', discount: 98, validity: '限时',
+    limit: '仅新客户；首年价',
+    note: '官网直降，无需优惠码。续费 $39.99/年，首年优惠只适合短期项目。',
+    link: 'https://www.hostinger.com/domain-name-search'
+  },
+  {
+    platform: 'Hostinger', country: '立陶宛', tlds: ['.site'], type: '注册', code: '', noCode: true,
+    price: '$0.99 首年', original: '$38.99', discount: 97, validity: '限时',
+    limit: '仅新客户；首年价',
+    note: '官网直降，无需优惠码。续费 $38.99/年。',
+    link: 'https://www.hostinger.com/domain-name-search'
+  },
+  {
+    platform: 'Hostinger', country: '立陶宛', tlds: ['.online'], type: '注册', code: '', noCode: true,
+    price: '$0.99 首年', original: '$35.99', discount: 97, validity: '限时',
+    limit: '仅新客户；首年价',
+    note: '官网直降，无需优惠码。续费 $35.99/年。',
+    link: 'https://www.hostinger.com/domain-name-search'
+  },
+  {
+    platform: 'Hostinger', country: '立陶宛', tlds: ['.io'], type: '注册', code: '', noCode: true,
+    price: '$26.99 首年', original: '$74.99', discount: 64, validity: '限时',
+    limit: '仅新客户；首年价',
+    note: '官网直降，无需优惠码。续费 $74.99/年，长期持有成本高。',
+    link: 'https://www.hostinger.com/domain-name-search'
+  },
+  {
+    platform: 'Hostinger', country: '立陶宛', tlds: ['.org'], type: '注册', code: '', noCode: true,
+    price: '$7.99 首年', original: '$17.99', discount: 56, validity: '限时',
+    limit: '仅新客户；首年价',
+    note: '官网直降，无需优惠码。续费 $17.99/年。',
+    link: 'https://www.hostinger.com/domain-name-search'
   }
 ];

@@ -631,6 +631,8 @@
         entry.codes.forEach((c) => {
           html += '<span class="promo-code-tag" data-code="' + escapeHtml(c) + '">' + escapeHtml(c) + '</span>';
         });
+      } else if (entry.local && isNoCodeDeal(entry.local)) {
+        html += '<span class="promo-code-tag none">无需码 · 直接降价</span>';
       } else {
         html += '<span class="promo-code-tag auto">自动优惠</span>';
       }
@@ -796,6 +798,16 @@
     return !PLACEHOLDER_CODE_RE.test(code);
   }
 
+  // 免码直降：官网把活动价直接标好、结算自动降价，没有可输入的口令
+  function isNoCodeDeal(c) {
+    return !String(c.code || '').trim();
+  }
+
+  // 能不能进列表：有可输入口令，或官网直降的免码活动
+  function isListableCoupon(c) {
+    return isNoCodeDeal(c) || hasInputCode(c);
+  }
+
   // 到期自动下线：数据里写了 expires（YYYY-MM-DD），过了当天就不再展示，不用手动删
   function todayISO() {
     const d = new Date();
@@ -819,7 +831,7 @@
     const exclusive = $('couponExclusive').value;
 
     return LOCAL_COUPONS.filter((c) => {
-      if (!hasInputCode(c)) return false; // 没有可输入口令的一律不出现在列表里
+      if (!isListableCoupon(c)) return false; // 只有占位说明、既没口令也不直降的一律不进列表
       if (isExpiredCoupon(c)) return false; // 已过截止日期的自动下线
       if (tld && (c.tlds || []).indexOf(tld) === -1) return false;
       if (country && c.country !== country) return false;
@@ -830,7 +842,8 @@
       if (exclusive === 'yes' && !isExclusive) return false;
       if (exclusive === 'no' && isExclusive) return false;
       if (!q) return true;
-      const haystack = [c.platform, c.country, c.type, c.code, c.price, c.original, c.limit, c.note]
+      const haystack = [c.platform, c.country, c.type, c.code, c.price, c.original, c.limit, c.note,
+        isNoCodeDeal(c) ? '无需码' : '']
         .concat(c.tlds || []).join(' ').toLowerCase();
       return haystack.indexOf(q) !== -1;
     });
@@ -1000,27 +1013,39 @@
     tdTld.title = tlds.join(' ');
     tr.appendChild(tdTld);
 
-    // 优惠码（中文口令单独标出来）
+    // 优惠码（中文口令单独标出来；免码直降标「无需码」）
     const tdCode = document.createElement('td');
     tdCode.className = 'coupon-code-cell';
-    const isCN = CN_CODE_RE.test(c.code);
-    if (isCN) {
-      const cnTag = document.createElement('span');
-      cnTag.className = 'code-cn-tag';
-      cnTag.textContent = '中文口令';
-      cnTag.title = '原样粘贴到结算页，别翻译、别加空格';
-      tdCode.appendChild(cnTag);
+    if (isNoCodeDeal(c)) {
+      const noneChip = document.createElement('span');
+      noneChip.className = 'code-chip none';
+      noneChip.textContent = '无需码';
+      noneChip.title = '官网已把活动价标好，结算时自动生效，不用输入口令';
+      tdCode.appendChild(noneChip);
+      const autoTag = document.createElement('span');
+      autoTag.className = 'code-none-tag';
+      autoTag.textContent = '官网直降';
+      tdCode.appendChild(autoTag);
+    } else {
+      const isCN = CN_CODE_RE.test(c.code);
+      if (isCN) {
+        const cnTag = document.createElement('span');
+        cnTag.className = 'code-cn-tag';
+        cnTag.textContent = '中文口令';
+        cnTag.title = '原样粘贴到结算页，别翻译、别加空格';
+        tdCode.appendChild(cnTag);
+      }
+      const chip = document.createElement('span');
+      chip.className = 'code-chip' + (isCN ? ' cn' : '');
+      chip.textContent = c.code;
+      tdCode.appendChild(chip);
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'coupon-copy';
+      copy.dataset.code = c.code;
+      copy.textContent = '复制';
+      tdCode.appendChild(copy);
     }
-    const chip = document.createElement('span');
-    chip.className = 'code-chip' + (isCN ? ' cn' : '');
-    chip.textContent = c.code;
-    tdCode.appendChild(chip);
-    const copy = document.createElement('button');
-    copy.type = 'button';
-    copy.className = 'coupon-copy';
-    copy.dataset.code = c.code;
-    copy.textContent = '复制';
-    tdCode.appendChild(copy);
     tr.appendChild(tdCode);
 
     // 有效期（长期 / 限时 / 月度，限时带截止日期）
@@ -1106,10 +1131,12 @@
     const reg = list.filter((c) => c.type === '注册').length;
     const renew = list.filter((c) => c.type === '续费').length;
     const transfer = list.filter((c) => c.type === '转入').length;
-    const cn = list.filter((c) => CN_CODE_RE.test(c.code)).length;
+    const cn = list.filter((c) => CN_CODE_RE.test(String(c.code || ''))).length;
+    const noCodeCount = list.filter(isNoCodeDeal).length;
     $('couponCount').textContent = '共 ' + list.length + ' 条：注册 ' + reg + ' · 续费 ' + renew
       + (transfer ? ' · 转入 ' + transfer : '')
-      + (cn ? ' · 其中中文口令 ' + cn + ' 条' : '');
+      + (noCodeCount ? ' · 无需码 ' + noCodeCount : '')
+      + (cn ? ' · 中文口令 ' + cn : '');
 
     // 空态文案：单独选了某个平台时说清「没收录码，但能比价」
     const emptyEl = $('couponEmpty');
