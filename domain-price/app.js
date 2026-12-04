@@ -532,7 +532,7 @@
   }
 
   function renderPromoModal(data, localCoupons) {
-    const local = Array.isArray(localCoupons) ? localCoupons : [];
+    const local = mergeSameDeal(Array.isArray(localCoupons) ? localCoupons : []);
     const promos = (data && data.promos) || [];
     const apiDead = data && data.promocode === false;
 
@@ -576,14 +576,9 @@
     });
 
     local.forEach((c) => {
-      const code = String(c.code || '').trim();
-      const entry = {
-        codes: code ? [code] : [],
-        api: null,
-        local: c
-      };
-      if (code) addEntry(entry);
-      else addEntry(entry); // 本地无码条目也保留
+      // mergeSameDeal 已把同价多码收进 codes，弹窗里一条展示即可
+      const codes = Array.isArray(c.codes) ? c.codes.slice() : [];
+      addEntry({ codes: codes, api: null, local: c });
     });
 
     let html = '';
@@ -618,7 +613,8 @@
       // 券码行
       html += '<div class="promo-code-row">';
       if (entry.codes.length) {
-        entry.codes.forEach((c) => {
+        entry.codes.forEach((c, i) => {
+          if (i > 0) html += '<span class="promo-code-or">或</span>';
           html += '<span class="promo-code-tag" data-code="' + escapeHtml(c) + '">' + escapeHtml(c) + '</span>';
         });
       } else if (entry.local && isNoCodeDeal(entry.local)) {
@@ -815,7 +811,8 @@
     const type = $('couponType').value;
     const min = Number($('couponDiscount').value || 0);
 
-    return LOCAL_COUPONS.filter((c) => {
+    // 先合并同价多码，再筛选：这样搜任意一个码都能带出整行「A 或 B」
+    return mergeSameDeal(LOCAL_COUPONS).filter((c) => {
       if (!isListableCoupon(c)) return false; // 只有占位说明、既没口令也不直降的一律不进列表
       if (isExpiredCoupon(c)) return false; // 已过截止日期的自动下线
       if (tld && (c.tlds || []).indexOf(tld) === -1) return false;
@@ -825,10 +822,34 @@
       if (Number(c.discount || 0) < min) return false;
       if (!q) return true;
       const haystack = [c.platform, c.country, c.type, c.code, c.price, c.original, c.limit, c.note,
-        isNoCodeDeal(c) ? '无需码' : '']
+        (c.codes || []).join(' '), isNoCodeDeal(c) ? '无需码' : '']
         .concat(c.tlds || []).join(' ').toLowerCase();
       return haystack.indexOf(q) !== -1;
     });
+  }
+
+  // 同平台、同后缀、同类型、同活动价的码合并成一行：优惠码列显示「A 或 B」，各自可复制
+  function mergeSameDeal(list) {
+    const out = [];
+    const seen = new Map();
+    list.forEach((c) => {
+      const code = String(c.code || '').trim();
+      // 无码直降没有码可合并，原样保留
+      if (!code) {
+        out.push(Object.assign({}, c, { codes: [] }));
+        return;
+      }
+      const key = [c.platform, c.type, c.price, (c.tlds || []).join(',')].join('|');
+      const hit = seen.get(key);
+      if (hit) {
+        if (hit.codes.indexOf(code) === -1) hit.codes.push(code);
+      } else {
+        const item = Object.assign({}, c, { codes: [code] });
+        seen.set(key, item);
+        out.push(item);
+      }
+    });
+    return out;
   }
 
   // 当前筛选命中的注册商 slug 集合，用于过滤比价表；无筛选时返回 null 表示不过滤
@@ -991,10 +1012,13 @@
     tdTld.title = tlds.join(' ');
     tr.appendChild(tdTld);
 
-    // 优惠码（中文口令单独标出来；免码直降标「无需码」）
+    // 优惠码（中文口令单独标出来；免码直降标「无需码」；同价多码用「或」串起来）
     const tdCode = document.createElement('td');
     tdCode.className = 'coupon-code-cell';
-    if (isNoCodeDeal(c)) {
+    const codes = Array.isArray(c.codes) && c.codes.length
+      ? c.codes
+      : (isNoCodeDeal(c) ? [] : [String(c.code || '')]);
+    if (!codes.length) {
       const noneChip = document.createElement('span');
       noneChip.className = 'code-chip none';
       noneChip.textContent = '无需码';
@@ -1005,24 +1029,35 @@
       autoTag.textContent = '官网直降';
       tdCode.appendChild(autoTag);
     } else {
-      const isCN = CN_CODE_RE.test(c.code);
-      if (isCN) {
-        const cnTag = document.createElement('span');
-        cnTag.className = 'code-cn-tag';
-        cnTag.textContent = '中文口令';
-        cnTag.title = '原样粘贴到结算页，别翻译、别加空格';
-        tdCode.appendChild(cnTag);
-      }
-      const chip = document.createElement('span');
-      chip.className = 'code-chip' + (isCN ? ' cn' : '');
-      chip.textContent = c.code;
-      tdCode.appendChild(chip);
-      const copy = document.createElement('button');
-      copy.type = 'button';
-      copy.className = 'coupon-copy';
-      copy.dataset.code = c.code;
-      copy.textContent = '复制';
-      tdCode.appendChild(copy);
+      const group = document.createElement('span');
+      group.className = 'code-chip-group';
+      codes.forEach((code, i) => {
+        if (i > 0) {
+          const or = document.createElement('span');
+          or.className = 'code-or';
+          or.textContent = '或';
+          group.appendChild(or);
+        }
+        const isCN = CN_CODE_RE.test(code);
+        if (isCN) {
+          const cnTag = document.createElement('span');
+          cnTag.className = 'code-cn-tag';
+          cnTag.textContent = '中文口令';
+          cnTag.title = '原样粘贴到结算页，别翻译、别加空格';
+          group.appendChild(cnTag);
+        }
+        const chip = document.createElement('span');
+        chip.className = 'code-chip' + (isCN ? ' cn' : '');
+        chip.textContent = code;
+        group.appendChild(chip);
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'coupon-copy';
+        copy.dataset.code = code;
+        copy.textContent = '复制';
+        group.appendChild(copy);
+      });
+      tdCode.appendChild(group);
     }
     tr.appendChild(tdCode);
 
