@@ -244,7 +244,7 @@ window.DOMAIN_COUPONS = [
     link: 'https://wanwang.aliyun.com/'
   },
 
-  /* ===== 聚名网优惠码 JM26 ===== */
+  /* ===== 聚名网：注册用 JM26（.com 56 / .cn 19 / .top 10），转入用 JM88 ===== */
   {
     platform: '聚名网', country: '中国', tlds: ['.com'], type: '注册', code: 'JM26',
     price: '¥56 首年', original: '¥81', discount: 31, validity: '长期',
@@ -264,6 +264,21 @@ window.DOMAIN_COUPONS = [
     price: '¥10 首年', original: '¥20', discount: 50, validity: '长期',
     limit: '注册时填写 JM26；.top 普通词',
     note: '.top 首年 10 元，续费按标价 39 元/年，长期持有不划算。',
+    link: 'https://www.juming.com/regym.htm'
+  },
+  /* 转入用 JM88：聚名公开活动码，2026-08 页面标价，站长实测可用；.com 注册价已涨到 56 元，与 JM26 同价，故注册统一用 JM26 */
+  {
+    platform: '聚名网', country: '中国', tlds: ['.com'], type: '转入', code: 'JM88',
+    price: '¥59', original: '¥89', discount: 34, validity: '限时',
+    limit: '转入订单填写优惠码 JM88；转入成功后按聚名标价续费',
+    note: '转入价含一年续期，89 → 59 元；转入前确认域名已解锁并拿到转移码。',
+    link: 'https://www.juming.com/regym.htm'
+  },
+  {
+    platform: '聚名网', country: '中国', tlds: ['.cn'], type: '转入', code: 'JM88',
+    price: '¥22', original: '¥42', discount: 48, validity: '限时',
+    limit: '转入订单填写优惠码 JM88',
+    note: '.cn 转入 42 → 22 元，约 5.2 折；.cn 转入需双方实名信息一致。',
     link: 'https://www.juming.com/regym.htm'
   },
 
