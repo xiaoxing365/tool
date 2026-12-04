@@ -335,7 +335,6 @@
       currentDomain = domain;
       currentData = data;
       renderResultTable();
-      updateLinkHint(getActiveSlugs());
     } catch (e) {
       if (token !== queryToken) return;
       resultLoading.style.display = 'none';
@@ -417,10 +416,13 @@
       tableWrapper.style.display = 'none';
       resultEmpty.textContent = keyword
         ? '没有注册商匹配「' + $('couponQ').value.trim() + '」。关键词同时作用于下面的优惠码列表，换成平台名（如阿里云）或后缀再试。'
-        : '当前筛选条件下，这些注册商在 .' + currentDomain + ' 没有报价；平台改回「全部平台」、国家改回「全球」即可看全部。';
+        : (couponDiscountValue() > 0
+          ? '没有注册商在 .' + currentDomain + ' 提供 ' + couponDiscountValue() + '% 以上的优惠码；幅度改回「不限幅度」即可看全部报价。'
+          : '当前筛选条件下，这些注册商在 .' + currentDomain + ' 没有报价；平台改回「全部平台」、国家改回「全球」即可看全部。');
       resultEmpty.style.display = 'block';
     }
     resultLoading.style.display = 'none';
+    updateLinkHint(slugs, list.length);
 
     // 绑定券按钮（事件委托）
     resultBody.querySelectorAll('.promo-btn').forEach((btn) => {
@@ -813,7 +815,7 @@
     const country = $('couponCountry').value;
     const platform = $('couponPlatform').value;
     const type = $('couponType').value;
-    const min = Number($('couponDiscount').value || 0);
+    const min = couponDiscountValue();
 
     // 先合并同价多码，再筛选：这样搜任意一个码都能带出整行「A 或 B」
     return mergeSameDeal(LOCAL_COUPONS).filter((c) => {
@@ -861,21 +863,62 @@
   //   平台 → 直接按这家收窄（哪怕本站没收录它的码）
   //   国家 → 按注册商归属收窄（中国 = 全量国内厂商，不是只有有码的那家）
   //   类型 → 不筛表，改比价表的排序（选续费就按续费价排）
-  //   幅度 → 只筛优惠码列表，不收窄比价表（否则会莫名其妙只剩一家）
+  //   幅度 → 比价表只留有「≥该幅度的码」的注册商（和后缀一起看，查了 com 就只看 .com 的码）
+  // 幅度筛选是否真的收窄了比价表：命中集合为空（或被平台条件交掉）时记 false，提示文案要说实话
+  let discountNarrowHit = false;
+
   function getActiveSlugs() {
     const country = $('couponCountry').value;
     const platform = $('couponPlatform').value;
+    const min = couponDiscountValue();
+    discountNarrowHit = false;
+
+    let slugSet = null;
     if (platform) {
-      const one = {};
-      one[platform] = true;
-      return one;
-    }
-    if (country) {
+      slugSet = {};
+      slugSet[platform] = true;
+    } else if (country) {
       const set = {};
       (COUNTRY_SLUGS[country] || []).forEach((slug) => { set[slug] = true; });
-      return Object.keys(set).length ? set : null;
+      slugSet = Object.keys(set).length ? set : null;
     }
-    return null;
+
+    if (min > 0) {
+      const tld = inSearchMode() ? '.' + currentDomain : '';
+      const type = $('couponType').value;
+      const hits = {};
+      LOCAL_COUPONS.forEach((c) => {
+        if (!isListableCoupon(c) || isExpiredCoupon(c)) return;
+        if (Number(c.discount || 0) < min) return;
+        if (type && c.type !== type) return;
+        if (tld && (c.tlds || []).indexOf(tld) === -1) return;
+        const slug = COUPON_PLATFORM_SLUGS[c.platform];
+        if (slug) hits[slug] = true;
+      });
+      const hitList = Object.keys(hits);
+      if (hitList.length) {
+        if (slugSet) {
+          // 与平台 / 国家取交集；交集为空时以平台选择为准，免得表格变成空白
+          const both = {};
+          Object.keys(slugSet).forEach((slug) => { if (hits[slug]) both[slug] = true; });
+          if (Object.keys(both).length) {
+            slugSet = both;
+            discountNarrowHit = true;
+          }
+        } else {
+          slugSet = hits;
+          discountNarrowHit = true;
+        }
+      }
+    }
+    return slugSet;
+  }
+
+  // 优惠幅度下拉的当前阈值（百分数），只认 0 / 10 / 30 / 50
+  function couponDiscountValue() {
+    const el = $('couponDiscount');
+    const n = Number(el && el.value ? el.value : 0);
+    return isFinite(n) && n > 0 ? n : 0;
   }
 
   function fillCouponSelect(id, values) {
@@ -1246,16 +1289,14 @@
     pager.appendChild(mkBtn('下一页', couponPage + 1, { disabled: couponPage === totalPages }));
   }
 
-  // 筛选变化后同步比价区：后缀变了就重新查价，其余情况只按平台集合过滤
+  // 筛选变化后同步比价区：后缀变了就重新查价，其余情况重新过滤比价表
   function onFilterChanged(id) {
-    const slugs = getActiveSlugs();
-
     // 查价模式下优惠码区是收起的，改了「关键词 / 优惠幅度」却看不到任何变化，
     // 所以这两项一有值就把优惠码列表放出来，清空后重新收起
     if (id === 'couponQ' || id === 'couponDiscount') {
       if (resultSection.style.display !== 'none') {
         const kw = ($('couponQ').value || '').trim();
-        const min = Number($('couponDiscount').value || 0);
+        const min = couponDiscountValue();
         couponSection.style.display = (kw || min > 0) ? '' : 'none';
       }
     }
@@ -1283,12 +1324,11 @@
     // 其余筛选：比价表有数据时按平台集合实时过滤
     if (currentData) {
       renderResultTable();
-      updateLinkHint(slugs);
     }
   }
 
-  // 联动提示：告诉用户比价表已被筛选条件收窄
-  function updateLinkHint(slugs) {
+  // 联动提示：告诉用户比价表已被筛选条件收窄（shown = 实际留下的行数）
+  function updateLinkHint(slugs, shown) {
     let hint = $('linkHint');
     if (!hint) {
       hint = document.createElement('div');
@@ -1298,9 +1338,19 @@
       if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(hint, anchor.nextSibling);
     }
     if (!hint) return;
+    const min = couponDiscountValue();
+    const typeLabel = $('couponType').value;
+    if (min > 0) {
+      hint.textContent = (slugs && discountNarrowHit)
+        ? '优惠幅度 ≥' + min + '%' + (typeLabel ? '（' + typeLabel + '）' : '')
+          + '：比价表只保留有对应优惠码的 ' + shown + ' 家注册商，完整优惠码见下方列表（幅度改回「不限幅度」看全部）。'
+        : '优惠幅度 ≥' + min + '%' + (typeLabel ? '（' + typeLabel + '）' : '')
+          + '：本站没有' + (currentDomain ? ' .' + currentDomain : '') + ' 符合条件的优惠码，比价表未收窄。';
+      hint.style.display = 'block';
+      return;
+    }
     if (slugs) {
-      const n = Object.keys(slugs).length;
-      hint.textContent = '已按筛选条件收窄，仅显示 ' + n + ' 个注册商（筛选改回默认可看全部）。';
+      hint.textContent = '已按筛选条件收窄，仅显示 ' + shown + ' 个注册商（筛选改回默认可看全部）。';
       hint.style.display = 'block';
     } else {
       hint.style.display = 'none';
