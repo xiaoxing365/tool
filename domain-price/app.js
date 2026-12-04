@@ -363,6 +363,15 @@
     if (slugs) {
       list = list.filter((r) => !!slugs[r.registrar]);
     }
+    // 关键词同时过滤比价表：按注册商名称或官网域名匹配
+    const keyword = ($('couponQ').value || '').trim().toLowerCase();
+    if (keyword) {
+      list = list.filter((r) => {
+        const name = String(r.registrarname || r.registrar || '').toLowerCase();
+        const web = String(r.registrarweb || '').toLowerCase();
+        return name.indexOf(keyword) !== -1 || web.indexOf(keyword) !== -1;
+      });
+    }
     const field = currentSortOrder + '_eff_cny';
 
     list.sort((a, b) => {
@@ -399,7 +408,9 @@
       resultEmpty.style.display = 'none';
     } else {
       tableWrapper.style.display = 'none';
-      resultEmpty.textContent = '当前筛选条件下，这些注册商在 .' + currentDomain + ' 没有报价；平台改回「全部平台」、国家改回「全球」即可看全部。';
+      resultEmpty.textContent = keyword
+        ? '没有注册商匹配「' + $('couponQ').value.trim() + '」。关键词同时作用于下面的优惠码列表，换成平台名（如阿里云）或后缀再试。'
+        : '当前筛选条件下，这些注册商在 .' + currentDomain + ' 没有报价；平台改回「全部平台」、国家改回「全球」即可看全部。';
       resultEmpty.style.display = 'block';
     }
     resultLoading.style.display = 'none';
@@ -1172,6 +1183,14 @@
   // 筛选变化后同步比价区：后缀变了就重新查价，其余情况只按平台集合过滤
   function onFilterChanged(id) {
     const slugs = getActiveSlugs();
+
+    // 关键词：查价模式下优惠码区是收起的，输入了却看不到任何变化，
+    // 所以有关键词时把优惠码列表放出来，清空后重新收起
+    if (id === 'couponQ' && resultSection.style.display !== 'none') {
+      const kw = ($('couponQ').value || '').trim();
+      couponSection.style.display = kw ? '' : 'none';
+    }
+
     if (id === 'couponTld') {
       const tld = $('couponTld').value.replace(/^\./, '').trim();
       if (tld) {
