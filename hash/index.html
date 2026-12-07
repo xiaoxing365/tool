@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>在线哈希计算 SHA-1/SHA-256/SHA-512 - 小兴365</title>
+<meta name="description" content="在线计算文本的 SHA-1、SHA-256、SHA-512 哈希摘要，粘贴内容即可得到结果，适合校验数据、接口签名和比对。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/hash/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="在线哈希计算 SHA-1/SHA-256/SHA-512 - 小兴365">
+<meta property="og:description" content="在线计算文本的 SHA-1、SHA-256、SHA-512 哈希摘要，粘贴内容即可得到结果，适合校验数据、接口签名和比对。">
+<meta property="og:url" content="https://xiaoxing365.top/hash/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="在线哈希计算 SHA-1/SHA-256/SHA-512 - 小兴365">
+<meta name="twitter:description" content="在线计算文本的 SHA-1、SHA-256、SHA-512 哈希摘要，粘贴内容即可得到结果，适合校验数据、接口签名和比对。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "哈希计算",
+  "url": "https://xiaoxing365.top/hash/",
+  "description": "在线计算文本的 SHA-1、SHA-256、SHA-512 哈希摘要，粘贴内容即可得到结果，适合校验数据、接口签名和比对。",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "哈希计算",
+      "item": "https://xiaoxing365.top/hash/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "SHA-1 还能用吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不建议用于安全场景；校验兼容性可以用，安全相关请优先 SHA-256 或 SHA-512。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "同样的文本每次结果一样吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "一样。哈希是确定性的，文本有任何改动结果都会完全不同。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/assets/site-shared.js" defer></script>
+<script defer src="https://webanalytics.xiaoxing365.com/script.js" data-website-id="90a79bc4-bf8c-4f6d-805f-efffaa4718bc"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>哈希计算</h1>
+    <p>计算文本的 SHA-1 / SHA-256 / SHA-512 摘要</p>
+  </header>
+<main>
+    <label for="input">输入文本</label>
+    <textarea id="input" placeholder="把要计算摘要的文本粘到这里"></textarea>
+    <div class="grid-2">
+      <div>
+        <label for="algo">算法</label>
+        <select id="algo">
+          <option value="SHA-1">SHA-1</option>
+          <option value="SHA-256" selected>SHA-256</option>
+          <option value="SHA-512">SHA-512</option>
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="calcBtn">计算</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="output">
+      <div class="label-row">
+        <span class="label">摘要结果（十六进制）</span>
+        <button type="button" class="copy-btn" id="copyBtn">复制</button>
+      </div>
+      <pre id="output"></pre>
+    </div>
+    <p class="note">摘要在浏览器本地计算，文本不会上传。crypto.subtle 需要 HTTPS 或 localhost 环境。</p>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var inputEl = $('input'), algoEl = $('algo'), calcBtn = $('calcBtn');
+  var statusEl = $('status'), outputEl = $('output'), copyBtn = $('copyBtn');
+
+  function toHex(buffer) {
+    var bytes = new Uint8Array(buffer);
+    var hex = '';
+    for (var i = 0; i < bytes.length; i++) {
+      hex += ('0' + bytes[i].toString(16)).slice(-2);
+    }
+    return hex;
+  }
+
+  function calculate() {
+    statusEl.textContent = '';
+    outputEl.textContent = '';
+    if (!window.crypto || !crypto.subtle || typeof crypto.subtle.digest !== 'function') {
+      statusEl.textContent = '当前环境不支持 crypto.subtle，请通过 HTTPS 或 localhost 访问本页。';
+      return;
+    }
+    var text = inputEl.value;
+    var data = new TextEncoder().encode(text);
+    crypto.subtle.digest(algoEl.value, data).then(function (buffer) {
+      outputEl.textContent = toHex(buffer);
+    }).catch(function (e) {
+      statusEl.textContent = '计算失败：' + (e && e.message ? e.message : '未知错误');
+    });
+  }
+
+  calcBtn.addEventListener('click', calculate);
+
+  copyBtn.addEventListener('click', function () {
+    var text = outputEl.textContent;
+    if (!text) return;
+    function done() {
+      copyBtn.textContent = '已复制';
+      setTimeout(function () { copyBtn.textContent = '复制'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 哈希计算</h2>
+  <p>哈希摘要常用于校验数据、接口签名和文件比对。这个工具支持 SHA-1、SHA-256 和 SHA-512，文本在浏览器本地计算。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>把文本粘到输入框。</li>
+    <li>选择 SHA-1、SHA-256 或 SHA-512。</li>
+    <li>点「计算」，复制十六进制摘要。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>SHA-1 还能用吗？</h3>
+  <p>不建议用于安全场景；校验兼容性可以用，安全相关请优先 SHA-256 或 SHA-512。</p>
+  <h3>同样的文本每次结果一样吗？</h3>
+  <p>一样。哈希是确定性的，文本有任何改动结果都会完全不同。</p>
+  <p class="updated">最后更新：2026-12-06</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/timestamp/">时间戳转换器</a>
+    <a href="/uuid/">UUID 生成器</a>
+    <a href="/password/">密码生成器</a>
+    <a href="/regex/">正则表达式测试</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+</body>
+</html>

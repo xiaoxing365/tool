@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UUID v4 在线生成器 - 小兴365</title>
+<meta name="description" content="在线批量生成 UUID v4，支持一次生成多条、复制全部，适合数据库主键、接口参数和测试数据。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/uuid/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="UUID v4 在线生成器 - 小兴365">
+<meta property="og:description" content="在线批量生成 UUID v4，支持一次生成多条、复制全部，适合数据库主键、接口参数和测试数据。">
+<meta property="og:url" content="https://xiaoxing365.top/uuid/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="UUID v4 在线生成器 - 小兴365">
+<meta name="twitter:description" content="在线批量生成 UUID v4，支持一次生成多条、复制全部，适合数据库主键、接口参数和测试数据。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "UUID 生成器",
+  "url": "https://xiaoxing365.top/uuid/",
+  "description": "在线批量生成 UUID v4，支持一次生成多条、复制全部，适合数据库主键、接口参数和测试数据。",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "UUID 生成器",
+      "item": "https://xiaoxing365.top/uuid/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "UUID v4 会重复吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "随机碰撞概率极低，正常业务量下可以认为不会重复。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "生成过程需要联网吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不需要，全部在浏览器本地完成。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/assets/site-shared.js" defer></script>
+<script defer src="https://webanalytics.xiaoxing365.com/script.js" data-website-id="90a79bc4-bf8c-4f6d-805f-efffaa4718bc"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>UUID 生成器</h1>
+    <p>批量生成 UUID v4</p>
+  </header>
+<main>
+    <label for="countInput">生成数量（1-100）</label>
+    <input type="number" id="countInput" value="5" min="1" max="100">
+    <div class="actions">
+      <button type="button" class="primary" id="genBtn">生成</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="output">
+      <div class="label-row">
+        <span class="label">生成结果</span>
+        <button type="button" class="copy-btn" id="copyBtn">复制</button>
+      </div>
+      <textarea id="output" readonly placeholder="生成的 UUID 会显示在这里，每行一个"></textarea>
+    </div>
+    <p class="hint">优先使用浏览器原生 crypto.randomUUID()，不可用时用 crypto.getRandomValues 生成。</p>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var countInput = $('countInput'), genBtn = $('genBtn');
+  var statusEl = $('status'), outputEl = $('output'), copyBtn = $('copyBtn');
+
+  function uuidv4() {
+    if (window.crypto && typeof crypto.randomUUID === 'function') {
+      return crypto.randomUUID();
+    }
+    if (!window.crypto || typeof crypto.getRandomValues !== 'function') {
+      throw new Error('当前浏览器不支持安全随机数生成');
+    }
+    var bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    var hex = '';
+    for (var i = 0; i < 16; i++) {
+      hex += ('0' + bytes[i].toString(16)).slice(-2);
+    }
+    return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) +
+      '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+  }
+
+  function generate() {
+    statusEl.textContent = '';
+    outputEl.value = '';
+    var n = parseInt(countInput.value, 10);
+    if (isNaN(n)) { statusEl.textContent = '请输入有效的数量'; return; }
+    if (n < 1 || n > 100) { statusEl.textContent = '数量需在 1 到 100 之间'; return; }
+    try {
+      var list = [];
+      for (var i = 0; i < n; i++) list.push(uuidv4());
+      outputEl.value = list.join('\n');
+    } catch (e) {
+      statusEl.textContent = '生成失败：' + (e.message || '未知错误');
+    }
+  }
+
+  genBtn.addEventListener('click', generate);
+
+  copyBtn.addEventListener('click', function () {
+    var text = outputEl.value;
+    if (!text) return;
+    function done() {
+      copyBtn.textContent = '已复制';
+      setTimeout(function () { copyBtn.textContent = '复制'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 UUID 生成器</h2>
+  <p>UUID v4 适合做数据库主键、请求 ID 和测试数据。这个工具优先使用浏览器原生 crypto.randomUUID()，一次最多生成 100 条。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>填写生成数量，范围 1–100。</li>
+    <li>点「生成」得到 UUID v4 列表。</li>
+    <li>点「复制」把全部结果带走，或手动选中需要的行。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>UUID v4 会重复吗？</h3>
+  <p>随机碰撞概率极低，正常业务量下可以认为不会重复。</p>
+  <h3>生成过程需要联网吗？</h3>
+  <p>不需要，全部在浏览器本地完成。</p>
+  <p class="updated">最后更新：2026-12-06</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/timestamp/">时间戳转换器</a>
+    <a href="/password/">密码生成器</a>
+    <a href="/hash/">哈希计算</a>
+    <a href="/regex/">正则表达式测试</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+</body>
+</html>

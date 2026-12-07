@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>正则表达式在线测试 - 小兴365</title>
+<meta name="description" content="正则表达式在线测试工具，输入模式和测试文本即可实时查看匹配结果，支持常见标志，适合调试表单校验和文本提取。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/regex/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="正则表达式在线测试 - 小兴365">
+<meta property="og:description" content="正则表达式在线测试工具，输入模式和测试文本即可实时查看匹配结果，支持常见标志，适合调试表单校验和文本提取。">
+<meta property="og:url" content="https://xiaoxing365.top/regex/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="正则表达式在线测试 - 小兴365">
+<meta name="twitter:description" content="正则表达式在线测试工具，输入模式和测试文本即可实时查看匹配结果，支持常见标志，适合调试表单校验和文本提取。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "正则表达式测试",
+  "url": "https://xiaoxing365.top/regex/",
+  "description": "正则表达式在线测试工具，输入模式和测试文本即可实时查看匹配结果，支持常见标志，适合调试表单校验和文本提取。",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "正则表达式测试",
+      "item": "https://xiaoxing365.top/regex/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "g 标志有什么作用？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "g 表示全局匹配，会找出所有匹配项；不加时通常只返回第一个匹配。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "为什么匹配会超时？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "某些表达式在长文本上会产生大量回溯；工具在 800ms 后中止，避免浏览器卡死。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/assets/site-shared.js" defer></script>
+<script defer src="https://webanalytics.xiaoxing365.com/script.js" data-website-id="90a79bc4-bf8c-4f6d-805f-efffaa4718bc"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>正则表达式测试</h1>
+    <p>输入模式和测试文本，查看匹配结果</p>
+  </header>
+<main>
+    <label for="pattern">模式（pattern）</label>
+    <input type="text" id="pattern" placeholder="例如：(\w+)@(\w+\.com)" spellcheck="false" autocomplete="off">
+    <label for="flags">标志（flags）</label>
+    <input type="text" id="flags" placeholder="如 gi，留空也可以" spellcheck="false" autocomplete="off">
+    <div class="hint">常用标志：g 全局、i 忽略大小写、m 多行、s 点匹配换行、u Unicode。匹配在后台线程运行，超过 800ms 会自动中止，页面不会卡死。</div>
+    <label for="text">测试文本</label>
+    <textarea id="text" rows="8" placeholder="在这里粘贴要测试的文本…" spellcheck="false"></textarea>
+    <div class="status" id="status"></div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">匹配结果</span>
+        <span class="badge" id="matchCount">0 个匹配</span>
+      </div>
+      <pre id="results">输入模式后自动显示匹配结果…</pre>
+    </div>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var patternEl = $('pattern'), flagsEl = $('flags'), textEl = $('text');
+  var statusEl = $('status'), resultsEl = $('results'), countEl = $('matchCount');
+
+  var MAX_MATCHES = 1000;
+  var MAX_TEXT = 200000;
+  var TIMEOUT_MS = 800;
+  var DEBOUNCE_MS = 180;
+
+  var worker = null;
+  var workerBroken = false;
+  var seq = 0;
+  var killTimer = null;
+  var debounceTimer = null;
+  var pendingNote = '';
+
+  function describe(item, index) {
+    var lines = [];
+    lines.push('匹配 ' + (index + 1) + '  [索引 ' + item.index + '–' + (item.index + item.full.length) + ']');
+    lines.push('  完整匹配: ' + JSON.stringify(item.full));
+    var groups = item.groups || [];
+    for (var j = 0; j < groups.length; j++) {
+      lines.push('  捕获组 ' + (j + 1) + ': ' + (groups[j] === null ? '(未匹配)' : JSON.stringify(groups[j])));
+    }
+    if (item.named) {
+      Object.keys(item.named).forEach(function (name) {
+        lines.push('  命名组 ' + name + ': ' + (item.named[name] === null ? '(未匹配)' : JSON.stringify(item.named[name])));
+      });
+    }
+    return lines.join('\n');
+  }
+
+  // 没有 Worker（例如直接用 file:// 打开）时的同步兜底，逻辑与 worker.js 保持一致。
+  function computeHere(pattern, flags, text) {
+    var out = { ok: true, matches: [], truncated: false, error: '' };
+    var re;
+    try {
+      re = new RegExp(pattern, flags);
+    } catch (e) {
+      out.ok = false;
+      out.error = e.message || String(e);
+      return out;
+    }
+    var m;
+    while ((m = re.exec(text)) !== null) {
+      var groups = [];
+      for (var j = 1; j < m.length; j++) groups.push(m[j] === undefined ? null : m[j]);
+      var named = null;
+      if (m.groups) {
+        named = {};
+        Object.keys(m.groups).forEach(function (k) {
+          named[k] = m.groups[k] === undefined ? null : m.groups[k];
+        });
+      }
+      out.matches.push({ index: m.index, full: m[0], groups: groups, named: named });
+      if (out.matches.length >= MAX_MATCHES) { out.truncated = true; break; }
+      if (m[0].length === 0) {
+        if (re.lastIndex >= text.length) break;
+        re.lastIndex += 1;
+      }
+      if (!re.global && !re.sticky) break;
+    }
+    return out;
+  }
+
+  function applyResult(data) {
+    if (!data.ok) {
+      countEl.textContent = '0 个匹配';
+      resultsEl.textContent = '';
+      statusEl.textContent = '正则表达式无效：' + (data.error || '请检查模式或标志');
+      return;
+    }
+    var matches = data.matches || [];
+    countEl.textContent = matches.length + ' 个匹配' + (data.truncated ? '（已截断）' : '');
+    if (data.truncated) {
+      statusEl.textContent = '匹配数量过多，仅显示前 ' + MAX_MATCHES + ' 个结果。';
+    }
+    if (pendingNote) {
+      statusEl.textContent = (statusEl.textContent ? statusEl.textContent + ' ' : '') + pendingNote;
+    }
+    resultsEl.textContent = matches.length
+      ? matches.map(describe).join('\n\n')
+      : '没有匹配结果';
+  }
+
+  function killWorker() {
+    if (worker) {
+      worker.terminate();
+      worker = null;
+    }
+    clearTimeout(killTimer);
+  }
+
+  function getWorker() {
+    if (workerBroken) return null;
+    if (worker) return worker;
+    if (typeof Worker === 'undefined') {
+      workerBroken = true;
+      return null;
+    }
+    try {
+      worker = new Worker('worker.js');
+    } catch (e) {
+      workerBroken = true;
+      return null;
+    }
+    worker.onmessage = function (ev) {
+      clearTimeout(killTimer);
+      var data = ev.data || {};
+      if (data.id !== seq) return;
+      applyResult(data);
+    };
+    worker.onerror = function () {
+      workerBroken = true;
+      killWorker();
+      render();
+      statusEl.textContent = '后台线程不可用，已改为在当前页面计算（复杂正则可能让页面短暂无响应）。' +
+        (statusEl.textContent ? ' ' + statusEl.textContent : '');
+    };
+    return worker;
+  }
+
+  function render() {
+    clearTimeout(debounceTimer);
+    statusEl.textContent = '';
+    pendingNote = '';
+
+    var pattern = patternEl.value;
+    var text = textEl.value;
+    var flags = flagsEl.value;
+
+    if (!pattern) {
+      countEl.textContent = '0 个匹配';
+      resultsEl.textContent = '输入模式后自动显示匹配结果…';
+      return;
+    }
+
+    try {
+      new RegExp(pattern, flags);
+    } catch (e) {
+      countEl.textContent = '0 个匹配';
+      resultsEl.textContent = '';
+      statusEl.textContent = '正则表达式无效：' + (e.message || '请检查模式或标志');
+      return;
+    }
+
+    var note = '';
+    if (text.length > MAX_TEXT) {
+      text = text.slice(0, MAX_TEXT);
+      note = '文本超过 ' + MAX_TEXT + ' 个字符，只匹配了前 ' + MAX_TEXT + ' 个。';
+    }
+
+    var id = ++seq;
+    var w = getWorker();
+
+    if (!w) {
+      pendingNote = note;
+      applyResult(computeHere(pattern, flags, text));
+      return;
+    }
+
+    countEl.textContent = '匹配中…';
+    resultsEl.textContent = '';
+    if (note) pendingNote = note;
+
+    killTimer = setTimeout(function () {
+      killWorker();
+      if (id !== seq) return;
+      countEl.textContent = '已中止';
+      resultsEl.textContent = '';
+      statusEl.textContent = '这个正则回溯爆炸了：跑了 ' + TIMEOUT_MS + 'ms 还没结束，已强制中止。换个写法，或者缩短测试文本。';
+    }, TIMEOUT_MS);
+
+    w.postMessage({ id: id, pattern: pattern, flags: flags, text: text });
+  }
+
+  function schedule() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(render, DEBOUNCE_MS);
+  }
+
+  [patternEl, flagsEl, textEl].forEach(function (el) {
+    el.addEventListener('input', schedule);
+  });
+  render();
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 正则表达式测试</h2>
+  <p>正则表达式写起来容易，调起来费劲。这个工具可以实时查看匹配结果，匹配在后台线程运行，超过 800ms 会自动中止，避免页面卡死。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>填写模式（pattern）和标志（flags），常用标志有 g、i、m、s、u。</li>
+    <li>把测试文本粘到下方，匹配结果会自动更新。</li>
+    <li>根据匹配数量和位置调整表达式；复杂表达式建议先用小段文本验证。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>g 标志有什么作用？</h3>
+  <p>g 表示全局匹配，会找出所有匹配项；不加时通常只返回第一个匹配。</p>
+  <h3>为什么匹配会超时？</h3>
+  <p>某些表达式在长文本上会产生大量回溯；工具在 800ms 后中止，避免浏览器卡死。</p>
+  <p class="updated">最后更新：2026-12-06</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/timestamp/">时间戳转换器</a>
+    <a href="/uuid/">UUID 生成器</a>
+    <a href="/password/">密码生成器</a>
+    <a href="/hash/">哈希计算</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+</body>
+</html>

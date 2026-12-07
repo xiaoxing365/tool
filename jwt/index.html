@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JWT 在线解码器 - 小兴365</title>
+<meta name="description" content="在线解码 JWT，查看 Header、Payload 和过期时间，不验证签名；适合调试登录态和接口鉴权，Token 只在浏览器本地解析。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/jwt/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="JWT 在线解码器 - 小兴365">
+<meta property="og:description" content="在线解码 JWT，查看 Header、Payload 和过期时间，不验证签名；适合调试登录态和接口鉴权，Token 只在浏览器本地解析。">
+<meta property="og:url" content="https://xiaoxing365.top/jwt/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="JWT 在线解码器 - 小兴365">
+<meta name="twitter:description" content="在线解码 JWT，查看 Header、Payload 和过期时间，不验证签名；适合调试登录态和接口鉴权，Token 只在浏览器本地解析。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "JWT 解码器",
+  "url": "https://xiaoxing365.top/jwt/",
+  "description": "在线解码 JWT，查看 Header、Payload 和过期时间，不验证签名；适合调试登录态和接口鉴权，Token 只在浏览器本地解析。",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "JWT 解码器",
+      "item": "https://xiaoxing365.top/jwt/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "解码 JWT 会验证签名吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不会。工具只解码内容，不能证明 Token 未被篡改，签名验证要在服务端做。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Payload 里的 exp 是什么？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "exp 是过期时间，通常是 Unix 时间戳；可以用本站的时间戳工具转换查看。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/assets/site-shared.js" defer></script>
+<script defer src="https://webanalytics.xiaoxing365.com/script.js" data-website-id="90a79bc4-bf8c-4f6d-805f-efffaa4718bc"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>JWT 解码器</h1>
+    <p>查看 JWT 的 Header 和 Payload</p>
+  </header>
+<main>
+    <label for="token">JWT Token</label>
+    <textarea id="token" rows="6" placeholder="粘贴形如 xxxxx.yyyyy.zzzzz 的 JWT" spellcheck="false"></textarea>
+    <div class="actions">
+      <button type="button" class="primary" id="decodeBtn">解码</button>
+      <button type="button" class="copy-btn" id="copyBtn">复制</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="note">只做解码展示，不验证签名。</div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">Header</span>
+        <span class="badge" id="sigLen">签名段长度：—</span>
+      </div>
+      <pre id="headerOut">等待解码…</pre>
+    </div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">Payload</span>
+      </div>
+      <pre id="payloadOut">等待解码…</pre>
+    </div>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var tokenEl = $('token'), statusEl = $('status');
+  var headerEl = $('headerOut'), payloadEl = $('payloadOut'), sigLenEl = $('sigLen');
+  var combinedText = '';
+
+  function utf8Decode(bytes) {
+    var out = '', i = 0;
+    while (i < bytes.length) {
+      var b = bytes[i++];
+      if (b < 0x80) {
+        out += String.fromCharCode(b);
+      } else if (b < 0xE0) {
+        out += String.fromCharCode(((b & 0x1F) << 6) | (bytes[i++] & 0x3F));
+      } else if (b < 0xF0) {
+        out += String.fromCharCode(((b & 0x0F) << 12) | ((bytes[i++] & 0x3F) << 6) | (bytes[i++] & 0x3F));
+      } else if (b < 0xF8) {
+        var cp = ((b & 0x07) << 18) | ((bytes[i++] & 0x3F) << 12) | ((bytes[i++] & 0x3F) << 6) | (bytes[i++] & 0x3F);
+        cp -= 0x10000;
+        out += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 0x3FF));
+      }
+    }
+    return out;
+  }
+
+  function decodeSegment(segment) {
+    var b64 = segment.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var binary = atob(b64);
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return utf8Decode(bytes);
+  }
+
+  function decode() {
+    statusEl.textContent = '';
+    combinedText = '';
+    var token = tokenEl.value.trim();
+    if (!token) {
+      statusEl.textContent = '请先粘贴一个 JWT。';
+      return;
+    }
+    var parts = token.split('.');
+    if (parts.length !== 3) {
+      statusEl.textContent = '不是有效的 JWT：应包含三段，用英文句点 . 分隔。';
+      return;
+    }
+    try {
+      var header = JSON.stringify(JSON.parse(decodeSegment(parts[0])), null, 2);
+      var payload = JSON.stringify(JSON.parse(decodeSegment(parts[1])), null, 2);
+      headerEl.textContent = header;
+      payloadEl.textContent = payload;
+      sigLenEl.textContent = '签名段长度：' + parts[2].length + ' 字符';
+      combinedText = 'Header:\n' + header + '\n\nPayload:\n' + payload;
+    } catch (e) {
+      headerEl.textContent = '等待解码…';
+      payloadEl.textContent = '等待解码…';
+      sigLenEl.textContent = '签名段长度：—';
+      statusEl.textContent = '解码失败：' + (e.message || '请确认这是有效的 JWT');
+    }
+  }
+
+  $('decodeBtn').addEventListener('click', decode);
+
+  $('copyBtn').addEventListener('click', function () {
+    var btn = this;
+    if (!combinedText) return;
+    function done() {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = combinedText;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(combinedText).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 JWT 解码器</h2>
+  <p>JWT 由 Header、Payload 和签名三部分组成，调试登录态时经常需要看里面到底写了什么。这个工具只做 Base64URL 解码展示，不验证签名。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>把 JWT Token 粘到输入框。</li>
+    <li>点「解码」查看 Header、Payload 和签名段长度。</li>
+    <li>复制需要的内容；不要把生产环境的 Token 发给不可信的工具。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>解码 JWT 会验证签名吗？</h3>
+  <p>不会。工具只解码内容，不能证明 Token 未被篡改，签名验证要在服务端做。</p>
+  <h3>Payload 里的 exp 是什么？</h3>
+  <p>exp 是过期时间，通常是 Unix 时间戳；可以用本站的时间戳工具转换查看。</p>
+  <p class="updated">最后更新：2026-12-06</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/timestamp/">时间戳转换器</a>
+    <a href="/uuid/">UUID 生成器</a>
+    <a href="/password/">密码生成器</a>
+    <a href="/hash/">哈希计算</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+</body>
+</html>

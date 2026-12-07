@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UTF-8 与 GBK 编码转换 - 中文乱码修复 | 小兴365</title>
+<meta name="description" content="在线转换 UTF-8 和 GBK 编码，修复中文乱码；支持 UTF-8 与 GBK 互转、UTF-8 与 Latin-1 等常见乱码场景，纯浏览器本地处理。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/encoding-converter/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="UTF-8 与 GBK 编码转换 - 中文乱码修复 | 小兴365">
+<meta property="og:description" content="在线转换 UTF-8 和 GBK 编码，修复中文乱码；支持 UTF-8 与 GBK 互转、UTF-8 与 Latin-1 等常见乱码场景，纯浏览器本地处理。">
+<meta property="og:url" content="https://xiaoxing365.top/encoding-converter/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="UTF-8 与 GBK 编码转换 - 中文乱码修复 | 小兴365">
+<meta name="twitter:description" content="在线转换 UTF-8 和 GBK 编码，修复中文乱码；支持 UTF-8 与 GBK 互转、UTF-8 与 Latin-1 等常见乱码场景，纯浏览器本地处理。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "文本编码转换器",
+  "url": "https://xiaoxing365.top/encoding-converter/",
+  "description": "在线转换 UTF-8 和 GBK 编码，修复中文乱码；支持 UTF-8 与 GBK 互转、UTF-8 与 Latin-1 等常见乱码场景，纯浏览器本地处理。",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "文本编码转换器",
+      "item": "https://xiaoxing365.top/encoding-converter/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "「浣犲ソ」怎么还原成「你好」？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "这是 UTF-8 字节被按 GBK 解读，选择「乱码 → 正常 UTF-8」方向即可。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "「ÄãºÃ」是什么乱码？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "这是 GBK 字节被按 Latin-1 显示，选择「字节乱码 → 正常 UTF-8」方向还原。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="page.css?v=20261207-e2fd68">
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/assets/site-shared.js" defer></script>
+<script defer src="https://webanalytics.xiaoxing365.com/script.js" data-website-id="90a79bc4-bf8c-4f6d-805f-efffaa4718bc"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>文本编码转换器</h1>
+    <p>UTF-8 和 GBK 互转，中文乱码的时候用得上。</p>
+  </header>
+<main>
+    <label for="mode">转换方向</label>
+    <select id="mode">
+      <option value="utf8-gbk">正常 UTF-8 → 乱码（按 GBK 解读 UTF-8 字节）</option>
+      <option value="gbk-utf8">乱码 → 正常 UTF-8（上一种的逆向）</option>
+      <option value="utf8-latin1">正常 UTF-8 → 字节乱码（GBK 字节按 Latin-1 显示）</option>
+      <option value="latin1-utf8">字节乱码 → 正常 UTF-8（上一种的逆向）</option>
+    </select>
+    <label for="input">输入文本</label>
+    <textarea id="input" placeholder="把要转换的文字粘到这里"></textarea>
+    <div class="actions">
+      <button type="button" class="primary" id="convertBtn">转换</button>
+      <button type="button" class="secondary" id="copyBtn">复制结果</button>
+      <button type="button" class="secondary" id="clearBtn">清空</button>
+    </div>
+    <div class="status" id="status"></div>
+    <label for="output">转换结果</label>
+    <textarea id="output" readonly placeholder="结果会显示在这里"></textarea>
+    <div class="note">
+      常见的两种乱码：<code>浣犲ソ</code> 是 UTF-8 字节被按 GBK 解读，用第 2 个方向还原；
+      <code>ÄãºÃ</code> 是 GBK 字节被按 Latin-1 显示，用第 4 个方向还原。<br>
+      GBK 解码由浏览器内置编码支持完成，建议使用较新的 Edge / Chrome。
+    </div>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var modeEl = $('mode'), inputEl = $('input'), outputEl = $('output');
+  var statusEl = $('status'), convertBtn = $('convertBtn'), copyBtn = $('copyBtn'), clearBtn = $('clearBtn');
+
+  var gbkMap = null;
+  var encoderSupported = true;
+  try {
+    new TextDecoder('gbk');
+  } catch (e) {
+    encoderSupported = false;
+  }
+
+  function buildGbkMap() {
+    if (gbkMap) return gbkMap;
+    gbkMap = new Map();
+    var decoder = new TextDecoder('gbk');
+    var pair = new Uint8Array(2);
+    var i, b1, b2, s;
+    for (b1 = 0x81; b1 <= 0xfe; b1++) {
+      for (b2 = 0x40; b2 <= 0xfe; b2++) {
+        if (b2 === 0x7f) continue;
+        pair[0] = b1; pair[1] = b2;
+        s = decoder.decode(pair);
+        if (s && s.length === 1 && s !== '\ufffd' && !gbkMap.has(s)) gbkMap.set(s, [b1, b2]);
+      }
+    }
+    for (i = 0x20; i <= 0x7e; i++) {
+      s = decoder.decode(new Uint8Array([i]));
+      if (s && s.length === 1 && !gbkMap.has(s)) gbkMap.set(s, [i]);
+    }
+    return gbkMap;
+  }
+
+  function encodeGbk(text) {
+    var map = buildGbkMap();
+    var bytes = [];
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (map.has(ch)) {
+        var pair = map.get(ch);
+        bytes.push(pair[0]);
+        if (pair.length > 1) bytes.push(pair[1]);
+      } else {
+        bytes.push(0x3f);
+      }
+    }
+    return new Uint8Array(bytes);
+  }
+
+  function latin1FromBytes(bytes) {
+    var out = '';
+    for (var i = 0; i < bytes.length; i++) out += String.fromCharCode(bytes[i]);
+    return out;
+  }
+
+  function bytesFromLatin1(text) {
+    var bytes = new Uint8Array(text.length);
+    for (var i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i) & 0xff;
+    return bytes;
+  }
+
+  function convert(text, mode) {
+    if (!encoderSupported) throw new Error('当前浏览器不支持 GBK 解码，请换用 Edge 或 Chrome。');
+    switch (mode) {
+      case 'utf8-gbk':
+        return new TextDecoder('gbk').decode(new TextEncoder().encode(text));
+      case 'gbk-utf8':
+        return new TextDecoder('utf-8').decode(encodeGbk(text));
+      case 'utf8-latin1':
+        return latin1FromBytes(encodeGbk(text));
+      case 'latin1-utf8':
+        return new TextDecoder('gbk').decode(bytesFromLatin1(text));
+      default:
+        return text;
+    }
+  }
+
+  function run() {
+    var text = inputEl.value;
+    statusEl.textContent = '';
+    if (!text) {
+      outputEl.value = '';
+      return;
+    }
+    try {
+      outputEl.value = convert(text, modeEl.value);
+    } catch (e) {
+      outputEl.value = '';
+      statusEl.textContent = e.message || '转换失败';
+    }
+  }
+
+  convertBtn.addEventListener('click', run);
+  inputEl.addEventListener('input', run);
+  modeEl.addEventListener('change', run);
+
+  clearBtn.addEventListener('click', function () {
+    inputEl.value = '';
+    outputEl.value = '';
+    statusEl.textContent = '';
+    inputEl.focus();
+  });
+
+  copyBtn.addEventListener('click', function () {
+    var text = outputEl.value;
+    if (!text) return;
+    function done() {
+      copyBtn.textContent = '已复制';
+      setTimeout(function () { copyBtn.textContent = '复制结果'; }, 1500);
+    }
+    function fallback() {
+      outputEl.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  });
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 文本编码转换器</h2>
+  <p>中文乱码通常不是内容坏了，而是编码被按错误的字符集解读。这个工具支持 UTF-8 与 GBK 互转，以及两种常见的乱码还原方向。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>选择转换方向：UTF-8 → 乱码、乱码 → UTF-8、UTF-8 → 字节乱码、字节乱码 → UTF-8。</li>
+    <li>把文本粘到输入框，点「转换」。</li>
+    <li>复制结果；如果还是乱码，换另一个方向再试。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>「浣犲ソ」怎么还原成「你好」？</h3>
+  <p>这是 UTF-8 字节被按 GBK 解读，选择「乱码 → 正常 UTF-8」方向即可。</p>
+  <h3>「ÄãºÃ」是什么乱码？</h3>
+  <p>这是 GBK 字节被按 Latin-1 显示，选择「字节乱码 → 正常 UTF-8」方向还原。</p>
+  <p class="updated">最后更新：2026-12-06</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/base64/">Base64 编码解码</a>
+    <a href="/url-encode/">URL 编码解码</a>
+    <a href="/image-base64/">图片转 Base64</a>
+    <a href="/redirect-generator/">Cloudflare 重定向表达式生成器</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+</body>
+</html>

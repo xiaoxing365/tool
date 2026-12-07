@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>robots.txt 在线生成器（含 AI 爬虫规则）- 小兴365</title>
+<meta name="description" content="在线生成 robots.txt：按目录、User-Agent、AI 爬虫（GPTBot、ClaudeBot、CCBot 等）设置允许或禁止，支持 Crawl-delay 和 Sitemap，生成后直接复制使用。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/robots-generator/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="robots.txt 在线生成器（含 AI 爬虫规则）- 小兴365">
+<meta property="og:description" content="在线生成 robots.txt：按目录、User-Agent、AI 爬虫（GPTBot、ClaudeBot、CCBot 等）设置允许或禁止，支持 Crawl-delay 和 Sitemap，生成后直接复制使用。">
+<meta property="og:url" content="https://xiaoxing365.top/robots-generator/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="robots.txt 在线生成器（含 AI 爬虫规则）- 小兴365">
+<meta name="twitter:description" content="在线生成 robots.txt：按目录、User-Agent、AI 爬虫（GPTBot、ClaudeBot、CCBot 等）设置允许或禁止，支持 Crawl-delay 和 Sitemap，生成后直接复制使用。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "robots.txt 生成器",
+  "url": "https://xiaoxing365.top/robots-generator/",
+  "description": "在线生成 robots.txt：按目录、User-Agent、AI 爬虫（GPTBot、ClaudeBot、CCBot 等）设置允许或禁止，支持 Crawl-delay 和 Sitemap，生成后直接复制使用。",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "robots.txt 生成器",
+      "item": "https://xiaoxing365.top/robots-generator/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "屏蔽目录后为什么还能搜到页面？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "robots.txt 只是抓取建议，不保证已收录页面立刻消失；需要移除收录时，应同时使用 noindex 或在搜索平台提交删除。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "AI 爬虫要全部禁止吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "看你是否希望内容被用于 AI 训练或搜索。训练类、搜索类、用户触发类用途不同，建议按实际需求分别设置。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="page.css?v=20261207-d06f65">
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/assets/site-shared.js" defer></script>
+<script defer src="https://webanalytics.xiaoxing365.com/script.js" data-website-id="90a79bc4-bf8c-4f6d-805f-efffaa4718bc"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>robots.txt 生成器</h1>
+    <p>勾目录、按 UA 和 AI 爬虫屏蔽、填抓取延迟，生成一份能直接用的 robots.txt。</p>
+  </header>
+<main>
+    <div class="section-label">默认规则（User-agent: *）</div>
+    <div class="sub-label">屏蔽常见目录</div>
+    <div class="checkbox-list">
+      <div class="checkbox-row"><input type="checkbox" id="css"><label for="css">CSS 目录 <code>/css/</code></label></div>
+      <div class="checkbox-row"><input type="checkbox" id="js"><label for="js">JS 目录 <code>/js/</code></label></div>
+      <div class="checkbox-row"><input type="checkbox" id="images"><label for="images">图片目录 <code>/images/</code></label></div>
+      <div class="checkbox-row"><input type="checkbox" id="fonts"><label for="fonts">字体目录 <code>/fonts/</code></label></div>
+      <div class="checkbox-row"><input type="checkbox" id="assets"><label for="assets">资源目录 <code>/assets/</code></label></div>
+    </div>
+    <div class="sub-label">自定义屏蔽路径（可选）</div>
+    <textarea id="customPaths" placeholder="/admin/&#10;/private/&#10;每行一个"></textarea>
+    <div class="sub-label">允许抓取的路径（可选）</div>
+    <textarea id="allowPaths" placeholder="/public/&#10;/api/open/&#10;每行一个"></textarea>
+    <div class="sub-label">禁止抓取的文件类型（可选）</div>
+    <input type="text" id="fileTypes" placeholder="pdf,doc,zip" autocomplete="off">
+    <div class="hint">会生成类似 <code>Disallow: /*.pdf$</code> 的规则。</div>
+    <div class="sub-label">抓取延迟 Crawl-delay（可选）</div>
+    <input type="number" id="crawlDelay" placeholder="例如 10（秒）" min="0" step="1">
+    <div class="hint">不是所有搜索引擎都支持，留空就不写。</div>
+    <div class="section-label">按 User-Agent 设置规则</div>
+    <div class="sub-label">完全禁止的 UA（可选）</div>
+    <div class="preset-grid" id="blockedPresets">
+      <div class="checkbox-row"><input type="checkbox" id="ua-ahrefs" data-ua="AhrefsBot"><label for="ua-ahrefs">AhrefsBot</label></div>
+      <div class="checkbox-row"><input type="checkbox" id="ua-semrush" data-ua="SemrushBot"><label for="ua-semrush">SemrushBot</label></div>
+      <div class="checkbox-row"><input type="checkbox" id="ua-mj12" data-ua="MJ12bot"><label for="ua-mj12">MJ12bot</label></div>
+      <div class="checkbox-row"><input type="checkbox" id="ua-ccbot" data-ua="CCBot"><label for="ua-ccbot">CCBot</label></div>
+      <div class="checkbox-row"><input type="checkbox" id="ua-gptbot" data-ua="GPTBot"><label for="ua-gptbot">GPTBot</label></div>
+      <div class="checkbox-row"><input type="checkbox" id="ua-bytespider" data-ua="Bytespider"><label for="ua-bytespider">Bytespider</label></div>
+      <div class="checkbox-row"><input type="checkbox" id="ua-dotbot" data-ua="DotBot"><label for="ua-dotbot">DotBot</label></div>
+      <div class="checkbox-row"><input type="checkbox" id="ua-yisou" data-ua="YisouSpider"><label for="ua-yisou">YisouSpider</label></div>
+    </div>
+    <textarea id="blockedUaCustom" placeholder="自定义 UA，每行一个" style="margin-top:8px;"></textarea>
+    <div class="sub-label">单独允许的 UA（可选）</div>
+    <div class="preset-grid" id="allowedPresets">
+      <div class="checkbox-row"><input type="checkbox" id="ua-google" data-ua="Googlebot"><label for="ua-google">Googlebot</label></div>
+      <div class="checkbox-row"><input type="checkbox" id="ua-bing" data-ua="Bingbot"><label for="ua-bing">Bingbot</label></div>
+      <div class="checkbox-row"><input type="checkbox" id="ua-baidu" data-ua="Baiduspider"><label for="ua-baidu">Baiduspider</label></div>
+      <div class="checkbox-row"><input type="checkbox" id="ua-sogou" data-ua="Sogou web spider"><label for="ua-sogou">Sogou web spider</label></div>
+    </div>
+    <textarea id="allowedUaCustom" placeholder="自定义 UA，每行一个" style="margin-top:8px;"></textarea>
+    <div class="section-label">AI 爬虫（可选）</div>
+    <div class="hint">每个爬虫可以单独选「不设置 / 禁止 / 允许」。训练类、搜索类、用户触发类的机器人用途不同，按需要选即可；Copilot 主要依赖 Bingbot 抓取，要影响它记得在上面的允许列表里设置 Bingbot。</div>
+    <div class="ai-grid" id="aiGrid"></div>
+    <div class="section-label">站点声明（可选）</div>
+    <div class="sub-label">Host 地址</div>
+    <input type="text" id="host" placeholder="https://xiaoxing365.top" autocomplete="off">
+    <div class="hint">主要是 Yandex 在用，用不上就留空。</div>
+    <div class="sub-label">Sitemap 地址</div>
+    <input type="text" id="sitemap" placeholder="https://xiaoxing365.top/sitemap.xml" autocomplete="off">
+    <div class="output">
+      <div class="label-row">
+        <span class="label">生成的 robots.txt</span>
+        <button class="copy-btn" id="copyBtn">复制</button>
+      </div>
+      <pre id="output">User-agent: *
+Allow: /</pre>
+    </div>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  var dirIds = ['css', 'js', 'images', 'fonts', 'assets'];
+  var dirPaths = { css: '/css/', js: '/js/', images: '/images/', fonts: '/fonts/', assets: '/assets/' };
+
+  var AI_BOTS = [
+    { name: 'OpenAI 训练', token: 'GPTBot', note: 'ChatGPT 训练数据' },
+    { name: 'OpenAI 搜索', token: 'OAI-SearchBot', note: 'ChatGPT 搜索索引；屏蔽后可能不出现在搜索回答里' },
+    { name: 'ChatGPT 用户触发', token: 'ChatGPT-User', note: '用户点开网页时抓取，可能不遵守 robots.txt' },
+    { name: 'Anthropic 训练', token: 'ClaudeBot', note: 'Claude 训练数据' },
+    { name: 'Claude 搜索', token: 'Claude-SearchBot', note: 'Claude 搜索索引' },
+    { name: 'Claude 用户触发', token: 'Claude-User', note: '用户请求时抓取' },
+    { name: 'Gemini / Google AI', token: 'Google-Extended', note: '控制项，不是爬虫；不影响 Google 搜索排名' },
+    { name: 'Apple Intelligence', token: 'Applebot-Extended', note: '控制项，不是爬虫；不影响 Siri / Spotlight 搜索' },
+    { name: 'DeepSeek', token: 'DeepSeekBot', note: '社区记录的 UA；官方说明较少' },
+    { name: 'Microsoft Copilot', token: 'Copilot', note: '社区记录的 UA；Copilot 主要依赖 Bingbot 抓取' },
+    { name: 'Perplexity 搜索', token: 'PerplexityBot', note: 'Perplexity 搜索索引' },
+    { name: 'Perplexity 用户触发', token: 'Perplexity-User', note: '通常不遵守 robots.txt' },
+    { name: 'Common Crawl', token: 'CCBot', note: '开放数据集，常被用来训练大模型' },
+    { name: '字节跳动', token: 'Bytespider', note: '豆包 / TikTok 等训练抓取' },
+    { name: 'Meta AI', token: 'Meta-ExternalAgent', note: 'Meta AI 训练与索引' },
+    { name: 'Amazon', token: 'Amazonbot', note: '可能用于 Amazon AI 训练' },
+    { name: 'Mistral 训练', token: 'MistralAI-Training', note: 'Mistral 训练数据' },
+    { name: 'You.com', token: 'YouBot', note: 'AI 搜索索引' }
+  ];
+
+  function linesOf(text) {
+    return String(text || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+
+  function normalizePath(p) {
+    p = String(p || '').trim();
+    return p.charAt(0) === '/' ? p : '/' + p;
+  }
+
+  function normalizeUrl(u) {
+    u = String(u || '').trim();
+    if (!u) return '';
+    return /^https?:\/\//i.test(u) ? u : 'https://' + u;
+  }
+
+  function uniqueUAs(list) {
+    var seen = {};
+    return list.filter(function (ua) {
+      ua = String(ua || '').trim();
+      var key = ua.toLowerCase();
+      if (!ua || seen[key]) return false;
+      seen[key] = true;
+      return true;
+    });
+  }
+
+  function selectedUAs(presetContainerId, customTextareaId) {
+    var list = [];
+    var boxes = $(presetContainerId).querySelectorAll('input[type="checkbox"]:checked');
+    Array.prototype.forEach.call(boxes, function (box) { list.push(box.getAttribute('data-ua')); });
+    linesOf($(customTextareaId).value).forEach(function (ua) { list.push(ua); });
+    return uniqueUAs(list);
+  }
+
+  function aiTokens(decision) {
+    var selects = document.querySelectorAll('.ai-select');
+    var list = [];
+    Array.prototype.forEach.call(selects, function (select) {
+      if (select.value === decision) list.push(select.getAttribute('data-token'));
+    });
+    return list;
+  }
+
+  function renderAiGrid() {
+    var grid = $('aiGrid');
+    AI_BOTS.forEach(function (bot) {
+      var row = document.createElement('div');
+      row.className = 'ai-row';
+
+      var info = document.createElement('div');
+      info.className = 'ai-info';
+      var name = document.createElement('div');
+      name.className = 'ai-name';
+      name.textContent = bot.name;
+      var token = document.createElement('span');
+      token.className = 'ai-token';
+      token.textContent = bot.token;
+      name.appendChild(token);
+      var note = document.createElement('div');
+      note.className = 'ai-note';
+      note.textContent = bot.note;
+      info.appendChild(name);
+      info.appendChild(note);
+
+      var select = document.createElement('select');
+      select.className = 'ai-select';
+      select.setAttribute('data-token', bot.token);
+      select.setAttribute('aria-label', bot.name + ' 的 robots.txt 设置');
+      [['', '不设置'], ['block', '禁止'], ['allow', '允许']].forEach(function (pair) {
+        var option = document.createElement('option');
+        option.value = pair[0];
+        option.textContent = pair[1];
+        select.appendChild(option);
+      });
+      select.addEventListener('change', update);
+
+      row.appendChild(info);
+      row.appendChild(select);
+      grid.appendChild(row);
+    });
+  }
+
+  function update() {
+    var lines = ['User-agent: *'];
+
+    dirIds.forEach(function (id) {
+      if ($(id).checked) lines.push('Disallow: ' + dirPaths[id]);
+    });
+
+    linesOf($('customPaths').value).forEach(function (p) {
+      lines.push('Disallow: ' + normalizePath(p));
+    });
+
+    linesOf($('allowPaths').value).forEach(function (p) {
+      lines.push('Allow: ' + normalizePath(p));
+    });
+
+    var types = String($('fileTypes').value || '')
+      .split(/[,，]/).map(function (s) { return s.trim().replace(/^\*?\.?/, ''); })
+      .filter(Boolean);
+    types.forEach(function (ext) { lines.push('Disallow: /*.' + ext + '$'); });
+
+    var delay = String($('crawlDelay').value || '').trim();
+    if (delay !== '' && !isNaN(Number(delay))) lines.push('Crawl-delay: ' + Number(delay));
+
+    if (!lines.some(function (l) { return l.indexOf('Disallow: ') === 0 || l.indexOf('Allow: ') === 0; })) {
+      lines.push('Allow: /');
+    }
+
+    var blocked = uniqueUAs(selectedUAs('blockedPresets', 'blockedUaCustom').concat(aiTokens('block')));
+    if (blocked.length) {
+      lines.push('');
+      blocked.forEach(function (ua) { lines.push('User-agent: ' + ua); });
+      lines.push('Disallow: /');
+    }
+
+    var allowed = uniqueUAs(selectedUAs('allowedPresets', 'allowedUaCustom').concat(aiTokens('allow')))
+      .filter(function (ua) { return blocked.indexOf(ua) === -1; });
+    if (allowed.length) {
+      lines.push('');
+      allowed.forEach(function (ua) { lines.push('User-agent: ' + ua); });
+      lines.push('Allow: /');
+    }
+
+    var host = normalizeUrl($('host').value);
+    if (host) {
+      lines.push('');
+      lines.push('Host: ' + host);
+    }
+
+    var sm = normalizeUrl($('sitemap').value);
+    if (sm) {
+      lines.push('');
+      lines.push('Sitemap: ' + sm);
+    }
+
+    $('output').textContent = lines.join('\n');
+  }
+
+  var inputs = document.querySelectorAll('input, textarea');
+  Array.prototype.forEach.call(inputs, function (el) {
+    el.addEventListener('input', update);
+    el.addEventListener('change', update);
+  });
+
+  $('copyBtn').addEventListener('click', function () {
+    var btn = this;
+    var text = $('output').textContent;
+    function done() {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  });
+
+  renderAiGrid();
+  update();
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 robots.txt 生成器</h2>
+  <p>robots.txt 用来告诉搜索引擎和 AI 爬虫哪些目录可以抓、哪些不要抓。这个工具把常用目录、User-Agent、AI 爬虫、Crawl-delay 和 Sitemap 组合成一份可直接使用的 robots.txt。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>勾选要屏蔽的目录或填写自定义路径；不确定的目录先不要屏蔽。</li>
+    <li>按需设置 User-Agent、AI 爬虫和 Crawl-delay，留空表示不写入。</li>
+    <li>填写 Sitemap 地址，复制生成的 robots.txt，放到网站根目录。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>屏蔽目录后为什么还能搜到页面？</h3>
+  <p>robots.txt 只是抓取建议，不保证已收录页面立刻消失；需要移除收录时，应同时使用 noindex 或在搜索平台提交删除。</p>
+  <h3>AI 爬虫要全部禁止吗？</h3>
+  <p>看你是否希望内容被用于 AI 训练或搜索。训练类、搜索类、用户触发类用途不同，建议按实际需求分别设置。</p>
+  <p class="updated">最后更新：2026-12-06</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/redirect-generator/">Cloudflare 重定向表达式生成器</a>
+    <a href="/domain-price/">域名注册价格比价</a>
+    <a href="/front-matter/">Hexo Front-matter 生成器</a>
+    <a href="/meta-generator/">Meta 标签生成器</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+</body>
+</html>

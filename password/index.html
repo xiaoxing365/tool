@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>随机密码生成器 - 小兴365</title>
+<meta name="description" content="在线生成随机高强度密码，可选大小写字母、数字和符号，支持自定义长度，密码只在浏览器本地生成。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/password/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="随机密码生成器 - 小兴365">
+<meta property="og:description" content="在线生成随机高强度密码，可选大小写字母、数字和符号，支持自定义长度，密码只在浏览器本地生成。">
+<meta property="og:url" content="https://xiaoxing365.top/password/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="随机密码生成器 - 小兴365">
+<meta name="twitter:description" content="在线生成随机高强度密码，可选大小写字母、数字和符号，支持自定义长度，密码只在浏览器本地生成。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "密码生成器",
+  "url": "https://xiaoxing365.top/password/",
+  "description": "在线生成随机高强度密码，可选大小写字母、数字和符号，支持自定义长度，密码只在浏览器本地生成。",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "密码生成器",
+      "item": "https://xiaoxing365.top/password/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "密码会被记录或上传吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不会。密码只在浏览器内存中生成和显示，刷新页面就消失。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "越长越安全吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "通常是的，但也要保证字符类型足够丰富；建议使用密码管理器保存随机密码。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/assets/site-shared.js" defer></script>
+<script defer src="https://webanalytics.xiaoxing365.com/script.js" data-website-id="90a79bc4-bf8c-4f6d-805f-efffaa4718bc"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>密码生成器</h1>
+    <p>生成随机高强度密码</p>
+  </header>
+<main>
+    <label for="lenInput">密码长度（4-64）</label>
+    <input type="number" id="lenInput" value="16" min="4" max="64">
+    <label>字符类型</label>
+    <div class="grid-2">
+      <div class="checkbox-row">
+        <input type="checkbox" id="optUpper" checked>
+        <label for="optUpper">大写字母 A-Z</label>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="optLower" checked>
+        <label for="optLower">小写字母 a-z</label>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="optDigit" checked>
+        <label for="optDigit">数字 0-9</label>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="optSymbol" checked>
+        <label for="optSymbol">符号 !@#$…</label>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="genBtn">生成</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="output">
+      <div class="label-row">
+        <span class="label">生成的密码</span>
+        <button type="button" class="copy-btn" id="copyBtn">复制</button>
+      </div>
+      <input type="text" id="output" readonly placeholder="生成的密码会显示在这里">
+    </div>
+    <p class="hint">使用 crypto.getRandomValues 生成；每类选中的字符至少包含一个，然后整体打乱。</p>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var lenInput = $('lenInput'), genBtn = $('genBtn');
+  var statusEl = $('status'), outputEl = $('output'), copyBtn = $('copyBtn');
+  var groups = {
+    upper: { el: $('optUpper'), chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' },
+    lower: { el: $('optLower'), chars: 'abcdefghijklmnopqrstuvwxyz' },
+    digit: { el: $('optDigit'), chars: '0123456789' },
+    symbol: { el: $('optSymbol'), chars: '!@#$%^&*()-_=+[]{};:,.?/' }
+  };
+
+  function randInt(max) {
+    var arr = new Uint32Array(1);
+    var limit = Math.floor(4294967296 / max) * max;
+    var x;
+    do { crypto.getRandomValues(arr); x = arr[0]; } while (x >= limit);
+    return x % max;
+  }
+
+  function generate() {
+    statusEl.textContent = '';
+    outputEl.value = '';
+
+    var n = parseInt(lenInput.value, 10);
+    if (isNaN(n)) { statusEl.textContent = '请输入有效的长度'; return; }
+    if (n < 4 || n > 64) { statusEl.textContent = '长度需在 4 到 64 之间'; return; }
+
+    if (!window.crypto || typeof crypto.getRandomValues !== 'function') {
+      statusEl.textContent = '当前浏览器不支持安全随机数生成';
+      return;
+    }
+
+    var selected = [];
+    Object.keys(groups).forEach(function (key) {
+      if (groups[key].el.checked) selected.push(groups[key].chars);
+    });
+    if (selected.length === 0) { statusEl.textContent = '请至少选择一类字符'; return; }
+
+    var pool = selected.join('');
+    var chars = [];
+    selected.forEach(function (set) { chars.push(set[randInt(set.length)]); });
+    while (chars.length < n) chars.push(pool[randInt(pool.length)]);
+
+    for (var i = chars.length - 1; i > 0; i--) {
+      var j = randInt(i + 1);
+      var tmp = chars[i]; chars[i] = chars[j]; chars[j] = tmp;
+    }
+    outputEl.value = chars.join('');
+  }
+
+  genBtn.addEventListener('click', generate);
+
+  copyBtn.addEventListener('click', function () {
+    var text = outputEl.value;
+    if (!text) return;
+    function done() {
+      copyBtn.textContent = '已复制';
+      setTimeout(function () { copyBtn.textContent = '复制'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 密码生成器</h2>
+  <p>随机密码比人脑想的密码更难猜。这个工具用 crypto.getRandomValues 生成密码，可选大小写字母、数字和符号，并保证每种选中的字符至少出现一次。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>设置密码长度，范围 4–64。</li>
+    <li>勾选需要的字符类型，至少保留一种。</li>
+    <li>点「生成」，复制密码并保存到密码管理器。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>密码会被记录或上传吗？</h3>
+  <p>不会。密码只在浏览器内存中生成和显示，刷新页面就消失。</p>
+  <h3>越长越安全吗？</h3>
+  <p>通常是的，但也要保证字符类型足够丰富；建议使用密码管理器保存随机密码。</p>
+  <p class="updated">最后更新：2026-12-06</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/timestamp/">时间戳转换器</a>
+    <a href="/uuid/">UUID 生成器</a>
+    <a href="/hash/">哈希计算</a>
+    <a href="/regex/">正则表达式测试</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+</body>
+</html>

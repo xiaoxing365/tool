@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>URL 编码解码在线工具（支持中文）- 小兴365</title>
+<meta name="description" content="URL 参数编码和解码工具，支持中文、空格和特殊字符，适合处理查询参数、回调地址和接口调试。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/url-encode/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="URL 编码解码在线工具（支持中文）- 小兴365">
+<meta property="og:description" content="URL 参数编码和解码工具，支持中文、空格和特殊字符，适合处理查询参数、回调地址和接口调试。">
+<meta property="og:url" content="https://xiaoxing365.top/url-encode/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="URL 编码解码在线工具（支持中文）- 小兴365">
+<meta name="twitter:description" content="URL 参数编码和解码工具，支持中文、空格和特殊字符，适合处理查询参数、回调地址和接口调试。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "URL 编码解码",
+  "url": "https://xiaoxing365.top/url-encode/",
+  "description": "URL 参数编码和解码工具，支持中文、空格和特殊字符，适合处理查询参数、回调地址和接口调试。",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "URL 编码解码",
+      "item": "https://xiaoxing365.top/url-encode/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "空格会变成什么？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "编码后通常变成 %20；在表单提交里也可能看到 +，两者含义略有不同。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "为什么不能直接编码整条 URL？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "会把协议、域名和路径分隔符一起编码，导致链接失效；只编码参数值更安全。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/assets/site-shared.js" defer></script>
+<script defer src="https://webanalytics.xiaoxing365.com/script.js" data-website-id="90a79bc4-bf8c-4f6d-805f-efffaa4718bc"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>URL 编码解码</h1>
+    <p>URL 参数编码和解码，支持中文</p>
+  </header>
+<main>
+    <label for="input">输入文本</label>
+    <textarea id="input" placeholder="把要编码或解码的 URL / 参数粘到这里"></textarea>
+    <div class="actions">
+      <button type="button" class="primary" id="encodeBtn">编码</button>
+      <button type="button" class="secondary" id="decodeBtn">解码</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="output">
+      <div class="label-row">
+        <span class="label">输出结果</span>
+        <button type="button" class="copy-btn" id="copyBtn">复制</button>
+      </div>
+      <pre id="output"></pre>
+    </div>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var inputEl = $('input'), outputEl = $('output'), statusEl = $('status');
+  var encodeBtn = $('encodeBtn'), decodeBtn = $('decodeBtn'), copyBtn = $('copyBtn');
+
+  function run(encode) {
+    var text = inputEl.value;
+    statusEl.textContent = '';
+    outputEl.textContent = '';
+    if (!text) return;
+    try {
+      outputEl.textContent = encode
+        ? encodeURIComponent(text)
+        : decodeURIComponent(text.trim());
+    } catch (e) {
+      outputEl.textContent = '';
+      statusEl.textContent = (encode ? '编码失败：' : '解码失败：') + (e.message || '请检查输入内容');
+    }
+  }
+
+  encodeBtn.addEventListener('click', function () { run(true); });
+  decodeBtn.addEventListener('click', function () { run(false); });
+
+  copyBtn.addEventListener('click', function () {
+    var text = outputEl.textContent;
+    if (!text) return;
+    function done() {
+      copyBtn.textContent = '已复制';
+      setTimeout(function () { copyBtn.textContent = '复制'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 URL 编码解码</h2>
+  <p>URL 里的中文、空格和特殊字符需要编码后才能安全传输。这个工具支持 encodeURIComponent 风格的编码和解码，适合处理查询参数、回调地址和接口调试。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>把要处理的文本或 URL 参数粘到输入框。</li>
+    <li>点「编码」把特殊字符转成 %XX，或点「解码」还原。</li>
+    <li>复制结果；整条 URL 建议只编码参数值，避免把 :// 也编掉。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>空格会变成什么？</h3>
+  <p>编码后通常变成 %20；在表单提交里也可能看到 +，两者含义略有不同。</p>
+  <h3>为什么不能直接编码整条 URL？</h3>
+  <p>会把协议、域名和路径分隔符一起编码，导致链接失效；只编码参数值更安全。</p>
+  <p class="updated">最后更新：2026-12-06</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/encoding-converter/">文本编码转换器</a>
+    <a href="/base64/">Base64 编码解码</a>
+    <a href="/image-base64/">图片转 Base64</a>
+    <a href="/redirect-generator/">Cloudflare 重定向表达式生成器</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+</body>
+</html>

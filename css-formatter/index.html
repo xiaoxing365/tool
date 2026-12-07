@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS 在线格式化与压缩 - 小兴365</title>
+<meta name="description" content="CSS 格式化和压缩工具，一键美化缩进或压成一行，适合整理样式表、排查压缩问题和复制到项目。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/css-formatter/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="CSS 在线格式化与压缩 - 小兴365">
+<meta property="og:description" content="CSS 格式化和压缩工具，一键美化缩进或压成一行，适合整理样式表、排查压缩问题和复制到项目。">
+<meta property="og:url" content="https://xiaoxing365.top/css-formatter/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="CSS 在线格式化与压缩 - 小兴365">
+<meta name="twitter:description" content="CSS 格式化和压缩工具，一键美化缩进或压成一行，适合整理样式表、排查压缩问题和复制到项目。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "CSS 格式化压缩",
+  "url": "https://xiaoxing365.top/css-formatter/",
+  "description": "CSS 格式化和压缩工具，一键美化缩进或压成一行，适合整理样式表、排查压缩问题和复制到项目。",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "CSS 格式化压缩",
+      "item": "https://xiaoxing365.top/css-formatter/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "压缩会删除注释吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "会去掉多余空白和注释，减小体积；需要保留注释时请先备份原文件。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "支持 SCSS 或 Less 吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "工具面向标准 CSS，SCSS/Less 的变量和嵌套语法可能无法正确格式化。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/theme.css">
+<script src="/assets/site-shared.js" defer></script>
+<script defer src="https://webanalytics.xiaoxing365.com/script.js" data-website-id="90a79bc4-bf8c-4f6d-805f-efffaa4718bc"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>CSS 格式化压缩</h1>
+    <p>把 CSS 美化缩进或压成一行</p>
+  </header>
+<main>
+    <label for="input">输入 CSS</label>
+    <textarea id="input" rows="10" placeholder="body { margin: 0; padding: 0; }" spellcheck="false"></textarea>
+    <div class="actions">
+      <button type="button" class="primary" id="formatBtn">格式化</button>
+      <button type="button" class="secondary" id="minifyBtn">压缩</button>
+      <button type="button" class="copy-btn" id="copyBtn">复制</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">结果</span>
+      </div>
+      <pre id="output">等待输入…</pre>
+    </div>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var inputEl = $('input'), outputEl = $('output'), statusEl = $('status');
+
+  function protect(css) {
+    var tokens = [], out = '', i = 0, n = css.length;
+    while (i < n) {
+      var ch = css[i];
+      if (ch === '/' && css[i + 1] === '*') {
+        var end = css.indexOf('*/', i + 2);
+        end = end === -1 ? n : end + 2;
+        tokens.push({ value: css.slice(i, end), keep: false });
+        out += '\u0000' + (tokens.length - 1) + '\u0000';
+        i = end;
+      } else if (ch === '"' || ch === "'") {
+        var quote = ch, start = i;
+        i++;
+        while (i < n) {
+          if (css[i] === '\\') { i += 2; continue; }
+          if (css[i] === quote) { i++; break; }
+          i++;
+        }
+        tokens.push({ value: css.slice(start, i), keep: true });
+        out += '\u0000' + (tokens.length - 1) + '\u0000';
+      } else {
+        out += ch;
+        i++;
+      }
+    }
+    return { text: out, tokens: tokens };
+  }
+
+  function restore(text, tokens, keepComments) {
+    return text.replace(/\u0000(\d+)\u0000/g, function (_, num) {
+      var token = tokens[Number(num)];
+      if (!token) return '';
+      return (token.keep || keepComments) ? token.value : '';
+    });
+  }
+
+  function formatCode(code) {
+    var lines = [], buf = '', level = 0;
+    // 缩进宽度封顶，否则上万层嵌套会产生几十亿字符的行，直接把浏览器拖死
+    function pad() { return new Array(Math.min(level, 16) + 1).join('  '); }
+    function flush() {
+      var text = buf.replace(/\s+/g, ' ').trim();
+      if (text) lines.push(pad() + text);
+      buf = '';
+    }
+    for (var i = 0; i < code.length; i++) {
+      var ch = code[i];
+      if (ch === '{') {
+        buf += ' {';
+        flush();
+        level++;
+      } else if (ch === '}') {
+        flush();
+        level = Math.max(0, level - 1);
+        lines.push(pad() + '}');
+      } else if (ch === ';') {
+        buf += ';';
+        flush();
+      } else {
+        buf += ch;
+      }
+    }
+    flush();
+    return lines.join('\n');
+  }
+
+  function minifyCode(code) {
+    return code.replace(/\s+/g, ' ')
+      .replace(/\s*([{};:,])\s*/g, '$1')
+      .replace(/;}/g, '}')
+      .trim();
+  }
+
+  var MAX_INPUT = 300000;
+  var MAX_OUTPUT = 5000000;
+
+  function run(mode) {
+    statusEl.textContent = '';
+    var raw = inputEl.value.trim();
+    if (!raw) {
+      outputEl.textContent = '等待输入…';
+      return;
+    }
+    if (raw.length > MAX_INPUT) {
+      outputEl.textContent = '';
+      statusEl.textContent = '内容超过 ' + MAX_INPUT + ' 个字符，为避免页面卡死已暂停处理，请分段格式化。';
+      return;
+    }
+    try {
+      var p = protect(raw);
+      var result = mode === 'format'
+        ? restore(formatCode(p.text), p.tokens, true)
+        : restore(minifyCode(p.text), p.tokens, false);
+      if (result.length > MAX_OUTPUT) {
+        result = result.slice(0, MAX_OUTPUT);
+        statusEl.textContent = '结果超过 5 MB，仅显示前 5 MB。';
+      }
+      outputEl.textContent = result;
+    } catch (e) {
+      outputEl.textContent = '';
+      statusEl.textContent = '处理失败：' + (e.message || '内容结构异常，请检查括号是否完整');
+    }
+  }
+
+  $('formatBtn').addEventListener('click', function () { run('format'); });
+  $('minifyBtn').addEventListener('click', function () { run('minify'); });
+
+  $('copyBtn').addEventListener('click', function () {
+    var btn = this;
+    var text = outputEl.textContent;
+    if (!text || text === '等待输入…') return;
+    function done() {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 CSS 格式化压缩</h2>
+  <p>压缩后的 CSS 很难读，格式化后的 CSS 又占空间。这个工具可以在美化缩进和压成一行之间切换，适合整理样式表或排查压缩问题。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>把 CSS 粘到输入框。</li>
+    <li>点「格式化」按缩进展开，或点「压缩」去掉多余空白。</li>
+    <li>点「复制」把结果带走；格式化不会改变选择器和属性值。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>压缩会删除注释吗？</h3>
+  <p>会去掉多余空白和注释，减小体积；需要保留注释时请先备份原文件。</p>
+  <h3>支持 SCSS 或 Less 吗？</h3>
+  <p>工具面向标准 CSS，SCSS/Less 的变量和嵌套语法可能无法正确格式化。</p>
+  <p class="updated">最后更新：2026-12-06</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/timestamp/">时间戳转换器</a>
+    <a href="/uuid/">UUID 生成器</a>
+    <a href="/password/">密码生成器</a>
+    <a href="/hash/">哈希计算</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>颜色转换器 HEX/RGB/HSL/Alpha - 小兴365</title>
+<meta name="description" content="HEX、RGB、HSL、HSLA 颜色互转工具，支持 #RRGGBBAA 与 #RGBA 透明通道，实时预览透明叠加效果，适合前端开发和设计取色。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/color/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="颜色转换器 HEX/RGB/HSL/Alpha - 小兴365">
+<meta property="og:description" content="HEX、RGB、HSL、HSLA 颜色互转工具，支持 #RRGGBBAA 与 #RGBA 透明通道，实时预览透明叠加效果，适合前端开发和设计取色。">
+<meta property="og:url" content="https://xiaoxing365.top/color/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="颜色转换器 HEX/RGB/HSL/Alpha - 小兴365">
+<meta name="twitter:description" content="HEX、RGB、HSL、HSLA 颜色互转工具，支持 #RRGGBBAA 与 #RGBA 透明通道，实时预览透明叠加效果，适合前端开发和设计取色。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "颜色转换器",
+  "url": "https://xiaoxing365.top/color/",
+  "description": "HEX、RGB、HSL、HSLA 颜色互转工具，支持 #RRGGBBAA 与 #RGBA 透明通道，实时预览透明叠加效果，适合前端开发和设计取色。",
+  "applicationCategory": "DesignApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "颜色转换器",
+      "item": "https://xiaoxing365.top/color/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "HEX 支持 8 位带透明度吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "支持 #RRGGBBAA 和 #RGBA 简写。例如 #3a4755ff 末尾的 ff 就是 Alpha：ff 完全不透明、80 约半透明、00 完全透明。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "HEX 支持 3 位简写吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "支持，例如 #fff 按 #ffffff 处理；4 位的 #RGBA 同理，例如 #0f08 等于 #00ff0088。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "HSL 和 RGB 能完全互转吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "可以，二者只是同一颜色的不同表示方式，转换不会改变颜色；带透明度时输出 HSLA。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/theme.css">
+<link rel="stylesheet" href="page.css?v=20261207-371e3a">
+<script src="/assets/site-shared.js" defer></script>
+<script defer src="https://webanalytics.xiaoxing365.com/script.js" data-website-id="90a79bc4-bf8c-4f6d-805f-efffaa4718bc"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>颜色转换器</h1>
+    <p>HEX / RGB / HSL 互转，支持透明通道（Alpha）</p>
+  </header>
+<main>
+    <label for="picker">取色器</label>
+    <input type="color" id="picker" value="#4f46e5">
+    <label for="hex">HEX（#RGB / #RGBA / #RRGGBB / #RRGGBBAA）</label>
+    <input type="text" id="hex" value="#4f46e5" placeholder="#4f46e5 或 #3a4755ff" spellcheck="false" autocomplete="off">
+    <div class="color-grid">
+      <div>
+        <label for="r">R（0–255）</label>
+        <input type="number" id="r" min="0" max="255" step="1" value="79">
+      </div>
+      <div>
+        <label for="g">G（0–255）</label>
+        <input type="number" id="g" min="0" max="255" step="1" value="70">
+      </div>
+      <div>
+        <label for="b">B（0–255）</label>
+        <input type="number" id="b" min="0" max="255" step="1" value="229">
+      </div>
+      <div>
+        <label for="a">A（0–255）</label>
+        <input type="number" id="a" min="0" max="255" step="1" value="255">
+      </div>
+    </div>
+    <p class="alpha-hint" id="alphaHint">不透明度 100%（完全不透明）</p>
+    <div class="status" id="status"></div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">HSL / HSLA</span>
+        <span class="badge" id="hsl">hsl(0, 0%, 0%)</span>
+      </div>
+      <div class="preview-box" id="preview"><span id="previewFill" style="background:#4f46e5"></span></div>
+    </div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">CSS 片段</span>
+        <button type="button" class="copy-btn" id="copyBtn">复制</button>
+      </div>
+      <pre id="cssOut">等待输入…</pre>
+    </div>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var pickerEl = $('picker'), hexEl = $('hex');
+  var rEl = $('r'), gEl = $('g'), bEl = $('b'), aEl = $('a');
+  var statusEl = $('status'), hslEl = $('hsl'), previewFillEl = $('previewFill'), cssOutEl = $('cssOut');
+  var alphaHintEl = $('alphaHint');
+
+  var alpha = 255; // 0–255；255 = 完全不透明
+  var HEX_RE = /^#?([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  // 解析 HEX：3/4 位先展开，返回 alpha；6/8 位按 #rrggbb[aa]
+  function hexToRgba(hex) {
+    var m = HEX_RE.exec(String(hex).trim());
+    if (!m) return null;
+    var h = m[1];
+    if (h.length === 3 || h.length === 4) {
+      h = h.split('').map(function (c) { return c + c; }).join('');
+    }
+    return {
+      r: parseInt(h.slice(0, 2), 16),
+      g: parseInt(h.slice(2, 4), 16),
+      b: parseInt(h.slice(4, 6), 16),
+      a: h.length === 8 ? parseInt(h.slice(6, 8), 16) : 255
+    };
+  }
+
+  function rgbToHex(rgb, withAlpha) {
+    var out = '#' + [rgb.r, rgb.g, rgb.b].map(function (v) {
+      var s = clamp(Math.round(v), 0, 255).toString(16);
+      return s.length === 1 ? '0' + s : s;
+    }).join('');
+    if (withAlpha) {
+      var a = clamp(Math.round(alpha), 0, 255).toString(16);
+      out += a.length === 1 ? '0' + a : a;
+    }
+    return out;
+  }
+
+  function alphaFloat() {
+    // 0、0.5、0.8、1 这种，最多三位小数
+    return String(Math.round((alpha / 255) * 1000) / 1000);
+  }
+
+  function alphaPercent() {
+    return Math.round((alpha / 255) * 100);
+  }
+
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    var h = 0, s = 0, l = (max + min) / 2;
+    if (d !== 0) {
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h /= 6;
+    }
+    return {
+      h: Math.round(h * 360),
+      s: Math.round(s * 100),
+      l: Math.round(l * 100)
+    };
+  }
+
+  function render(rgb, source, message) {
+    statusEl.textContent = message || '';
+    var opaque = alpha >= 255;
+    var hex6 = rgbToHex(rgb, false);
+    var hexOut = opaque ? hex6 : rgbToHex(rgb, true);
+    var a = alphaFloat();
+
+    // 原生取色器不支持透明度，只同步色相部分
+    pickerEl.value = hex6;
+    if (source !== 'hex') hexEl.value = hexOut;
+    if (source !== 'rgb') {
+      rEl.value = rgb.r;
+      gEl.value = rgb.g;
+      bEl.value = rgb.b;
+    }
+    if (source !== 'alpha') aEl.value = alpha;
+
+    alphaHintEl.textContent = '不透明度 ' + alphaPercent() + '%'
+      + (opaque ? '（完全不透明）' : alpha === 0 ? '（完全透明）' : '');
+
+    var hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+    var hslBody = hsl.h + ', ' + hsl.s + '%, ' + hsl.l + '%';
+    hslEl.textContent = opaque ? 'hsl(' + hslBody + ')' : 'hsla(' + hslBody + ', ' + a + ')';
+
+    previewFillEl.style.background = opaque
+      ? hex6
+      : 'rgba(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ', ' + a + ')';
+
+    cssOutEl.textContent =
+      'background: ' + hexOut + ';\n' +
+      'background: ' + (opaque
+        ? 'rgb(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')'
+        : 'rgba(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ', ' + a + ')') + ';\n' +
+      'background: ' + hslEl.textContent + ';';
+  }
+
+  function showInvalid(message) {
+    statusEl.textContent = message;
+    hslEl.textContent = '—';
+    cssOutEl.textContent = '无效的颜色值，未生成 CSS。';
+    previewFillEl.style.background = 'transparent';
+  }
+
+  function readNumberInputs() {
+    var raw = [rEl.value, gEl.value, bEl.value, aEl.value];
+    for (var i = 0; i < raw.length; i++) {
+      if (String(raw[i]).trim() === '' || !isFinite(Number(raw[i]))) {
+        return { error: 'R / G / B / A 需为 0–255 的数字。' };
+      }
+    }
+    var v = raw.map(Number);
+    var outOfRange = v.some(function (n) { return n < 0 || n > 255; });
+    return {
+      rgb: {
+        r: clamp(Math.round(v[0]), 0, 255),
+        g: clamp(Math.round(v[1]), 0, 255),
+        b: clamp(Math.round(v[2]), 0, 255)
+      },
+      alpha: clamp(Math.round(v[3]), 0, 255),
+      message: outOfRange ? '数值已限制在 0–255。' : ''
+    };
+  }
+
+  pickerEl.addEventListener('input', function () {
+    // 换色相时保留当前透明度
+    var c = hexToRgba(pickerEl.value);
+    if (c) render({ r: c.r, g: c.g, b: c.b }, 'picker');
+  });
+
+  hexEl.addEventListener('input', function () {
+    var c = hexToRgba(hexEl.value);
+    if (c) {
+      alpha = c.a; // 8 位 HEX 直接带上透明度；6 位 HEX 视为不透明
+      render({ r: c.r, g: c.g, b: c.b }, 'hex');
+    } else {
+      showInvalid('HEX 格式无效，请输入 #RGB、#RGBA、#RRGGBB 或 #RRGGBBAA。');
+    }
+  });
+
+  [rEl, gEl, bEl, aEl].forEach(function (el) {
+    el.addEventListener('input', function () {
+      var res = readNumberInputs();
+      if (res.error) {
+        showInvalid(res.error);
+        return;
+      }
+      alpha = res.alpha;
+      var src = res.message ? 'clamp' : (el === aEl ? 'alpha' : 'rgb');
+      render(res.rgb, src, res.message);
+    });
+  });
+
+  $('copyBtn').addEventListener('click', function () {
+    var btn = this;
+    var text = cssOutEl.textContent;
+    if (!text || text === '等待输入…') return;
+    function done() {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  render({ r: 79, g: 70, b: 229 }, 'init');
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 颜色转换器</h2>
+  <p>设计稿、CSS 和品牌规范里经常需要在 HEX、RGB、HSL 之间转换，半透明颜色还要单独处理 Alpha 通道。这个工具支持三种格式互转并带透明度，预览会叠在棋盘格上，能直接看出透明效果。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>用取色器选颜色，或直接填写 HEX、RGB、HSL 数值。</li>
+    <li>填写 A（0–255），或输入带透明度的 8 位 HEX，例如 #3a4755ff。</li>
+    <li>查看换算结果、透明效果和 CSS 片段，需要哪个复制哪个。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>HEX 支持 8 位带透明度吗？</h3>
+  <p>支持 #RRGGBBAA 和 #RGBA 简写。例如 #3a4755ff 末尾的 ff 就是 Alpha：ff 完全不透明、80 约半透明、00 完全透明。</p>
+  <h3>HEX 支持 3 位简写吗？</h3>
+  <p>支持，例如 #fff 按 #ffffff 处理；4 位的 #RGBA 同理，例如 #0f08 等于 #00ff0088。</p>
+  <h3>HSL 和 RGB 能完全互转吗？</h3>
+  <p>可以，二者只是同一颜色的不同表示方式，转换不会改变颜色；带透明度时输出 HSLA。</p>
+  <p class="updated">最后更新：2026-12-06</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/redirect-generator/">Cloudflare 重定向表达式生成器</a>
+    <a href="/robots-generator/">robots.txt 生成器</a>
+    <a href="/domain-price/">域名注册价格比价</a>
+    <a href="/front-matter/">Hexo Front-matter 生成器</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+</body>
+</html>
