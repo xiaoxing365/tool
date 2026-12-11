@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
 
+# 这两个不是内容页：404 本身已带 noindex，百度校验文件里只有一个 token
+Disallow: /404.html
+Disallow: /baidu_verify_codeva-QRD8EvMwiQ.html
+
 Sitemap: https://xiaoxing365.top/sitemap.xml
