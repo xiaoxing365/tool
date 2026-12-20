@@ -548,10 +548,12 @@
   }
 
   // 找出本地优惠码里匹配「平台 + 后缀 + 注册/续费」的长期码
+  // 过期和占位说明的码在这里就要挡掉：券价、券弹窗、优惠码列表都走这一条路径
   function findLocalCoupons(registrar, domain, order) {
     const type = ORDER_TO_TYPE[order] || '注册';
     const tld = '.' + String(domain || '').toLowerCase().replace(/^\./, '');
     return LOCAL_COUPONS.filter((c) => {
+      if (!isListableCoupon(c) || isExpiredCoupon(c)) return false;
       if (COUPON_PLATFORM_SLUGS[c.platform] !== registrar) return false;
       if (c.type !== type) return false;
       const tlds = Array.isArray(c.tlds) ? c.tlds.map((x) => '.' + String(x).toLowerCase().replace(/^\./, '')) : [];
@@ -963,7 +965,10 @@
   function initCoupons() {
     if (!LOCAL_COUPONS.length) return;
     let tlds = [];
-    LOCAL_COUPONS.forEach((c) => { tlds = tlds.concat(c.tlds || []); });
+    LOCAL_COUPONS.forEach((c) => {
+      if (!isListableCoupon(c) || isExpiredCoupon(c)) return; // 过期码的后缀不进下拉，免得选了是空的
+      tlds = tlds.concat(c.tlds || []);
+    });
     const unique = (arr) => arr.filter((v, i) => v && arr.indexOf(v) === i);
     fillCouponSelect('couponTld', unique(tlds));
     fillPlatformSelect();

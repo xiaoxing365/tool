@@ -26,7 +26,7 @@
  *   note        注意事项
  *   link        官方页面
  *
- * 数据核对日期：2026-12-04。优惠码随时可能失效，请以结账页为准。
+ * 数据核对日期：2026-12-20。优惠码随时可能失效，请以结账页为准。
  */
 window.DOMAIN_COUPONS = [
   {
@@ -45,9 +45,9 @@ window.DOMAIN_COUPONS = [
   },
   {
     platform: 'Spaceship', country: '美国', tlds: ['.xyz'], type: '注册', code: 'XYZ52',
-    price: '$0.75 首年', original: '$13.77', discount: 95, validity: '长期',
+    price: '$0.66 首年', original: '$13.77', discount: 95, validity: '长期',
     limit: '每客户 1 个',
-    note: '首年超低价，续费约 $13.77/年，适合短期项目或测试。',
+    note: '官网促销页现价 $0.66 首年（原 $0.75），续费约 $13.77/年，适合短期项目或测试。',
     link: 'https://www.spaceship.com/'
   },
   {
@@ -86,11 +86,25 @@ window.DOMAIN_COUPONS = [
     link: 'https://porkbun.com/'
   },
   {
+    platform: 'Porkbun', country: '美国', tlds: ['.com'], type: '转入', code: 'EXODUS',
+    price: '$10.81', original: '$11.81', discount: 8, validity: '长期',
+    limit: '转入减 $1，每客户最多 100 个',
+    note: 'EXODUS 是转入码（不是注册码）：.com 转入含一年续期约 $10.81，以结账页为准。',
+    link: 'https://porkbun.com/'
+  },
+  {
     platform: 'Dynadot', country: '美国', tlds: ['.com'], type: '注册', code: '899COM',
     price: '$8.99 首年', original: '$11.62', discount: 23, validity: '长期',
     limit: '不限每账户次数，但总量有限',
     note: '官方帮助中心明确“无固定结束日期，售完即止”。首年域名挂在合作注册商名下，60 天内不能续费，首年不支持 DNSSEC。',
     link: 'https://www.dynadot.com/help/question/1093'
+  },
+  {
+    platform: 'Dynadot', country: '美国', tlds: ['.com'], type: '转入', code: 'COMDEC26',
+    price: '¥74', original: '¥78.80', discount: 6, validity: '限时', expires: '2026-12-31',
+    limit: '转入含 1 年续期，截止 2026-12-31 23:59 UTC',
+    note: 'Dynadot 12 月转入优惠：.com 转入 ¥74（原 ¥78.80），按官网人民币标价，以结账页为准。',
+    link: 'https://www.dynadot.com/domain/sales'
   },
   {
     platform: 'Name.com', country: '美国', tlds: ['.com', '.net', '.org', '.xyz', '.co', '.io', '.shop', '.online', '.info'], type: '注册', code: 'SAVE15',
@@ -143,9 +157,9 @@ window.DOMAIN_COUPONS = [
   },
   {
     platform: 'Hostinger', country: '立陶宛', tlds: ['.com'], type: '注册', code: 'TLDLIST15',
-    price: '$5.29 首年', original: '$10.19', discount: 48, validity: '限时',
+    price: '$5.29 首年', original: '$10.19', discount: 48, validity: '限时', expires: '2026-12-31',
     limit: '首单限 10 个（另有每客户 1 个的 $8.69 档）',
-    note: '2026-12 核对仍在用：.com 首年 $5.29，续费 $20.19/年；买主机套餐常可首年免费送域名。',
+    note: '2026-12 核对仍在用，活动到 2026-12-31：.com 首年 $5.29，续费 $20.19/年；买主机套餐常可首年免费送域名。',
     link: 'https://www.hostinger.com/'
   },
 
@@ -165,27 +179,6 @@ window.DOMAIN_COUPONS = [
     link: 'https://www.spaceship.com/promos/'
   },
   {
-    platform: 'Namecheap', country: '美国', tlds: ['.shop'], type: '注册', code: 'THEGAMESTLD26',
-    price: '$0.48 首年', original: '$38.98', discount: 99, validity: '限时', expires: '2026-12-05',
-    limit: '每客户 5 个；黑五活动至 12-04 23:59 ET（北京时间 12-05 中午）',
-    note: '同一个码覆盖多个后缀：.online $0.68、.site $0.68、.xyz $1.28、.co $3.48、.org $6.48、.com $8.98。续费 $38.98/年，只适合首年。',
-    link: 'https://www.namecheap.com/domain-web-hosting-ssl-deals/black-friday/'
-  },
-  {
-    platform: 'Namecheap', country: '美国', tlds: ['.online'], type: '注册', code: 'THEGAMESTLD26',
-    price: '$0.68 首年', original: '$37.98', discount: 98, validity: '限时', expires: '2026-12-05',
-    limit: '每客户 5 个；黑五活动至 12-04 23:59 ET',
-    note: '.online 首年 $0.68，续费 $37.98/年；同码可下多单。',
-    link: 'https://www.namecheap.com/domain-web-hosting-ssl-deals/black-friday/'
-  },
-  {
-    platform: 'Namecheap', country: '美国', tlds: ['.com'], type: '注册', code: 'THEGAMESTLD26',
-    price: '$8.98 首年', original: '$15.98', discount: 44, validity: '限时', expires: '2026-12-05',
-    limit: '每客户 5 个；黑五活动至 12-04 23:59 ET',
-    note: '.com 比 NEWCOM648 贵，但可一次注册 5 个，适合批量建站；另加 $0.20 ICANN 费。',
-    link: 'https://www.namecheap.com/domain-web-hosting-ssl-deals/black-friday/'
-  },
-  {
     platform: 'Namecheap', country: '美国', tlds: ['.net'], type: '注册', code: 'NETDEAL1168',
     price: '$11.68/年', original: '$14.98', discount: 22, validity: '限时',
     limit: '官网月度促销页在列，每单可用',
@@ -193,19 +186,19 @@ window.DOMAIN_COUPONS = [
     link: 'https://www.namecheap.com/promos/'
   },
   {
-    platform: 'Porkbun', country: '美国', tlds: ['.xyz'], type: '注册', code: 'EXODUS',
-    price: '$0.29 首年', original: '$14.21', discount: 98, validity: '长期',
-    limit: '每客户最多 3 个',
-    note: 'Porkbun 长期码，.xyz 首年 $0.29；同码也用于转入（.com 转入 $10.81）。续费 $14.21/年。',
-    link: 'https://porkbun.com/'
+    platform: 'Namecheap', country: '美国', tlds: ['.org'], type: '注册', code: 'WRAPDOM',
+    price: '$8.48 首年', original: '$12.98', discount: 35, validity: '限时', expires: '2026-12-31',
+    limit: '注册/转入同码，每单限用 1 次',
+    note: 'Namecheap 2026 年 12 月月度码（12-01 至 12-31）：.org $8.28 + $0.20 ICANN；同码 .com $11.88、.net $12.38、.co.uk $6.78、.io $29.78，以结账页为准。',
+    link: 'https://www.namecheap.com/promos/coupons/'
   },
 
   /* ===== 国内注册商（人民币计价，口令可直接在结算页输入） ===== */
   {
     platform: '阿里云万网', country: '中国', tlds: ['.com'], type: '续费', code: 'com批量注册更享优惠',
-    price: '¥94/年', original: '¥99', discount: 5, validity: '长期',
+    price: '¥90/年', original: '¥95', discount: 5, validity: '长期',
     limit: 'PC / App 结算页可用；限时限量，不与代金券叠加',
-    note: '官方中文口令，原样粘贴生效。11 月 1 日 .com 调价后标准续费 99 元。',
+    note: '官方中文口令，原样粘贴生效。2026-12 年终大促：单个续费 90 元/年（原价 95 元）。',
     link: 'https://wanwang.aliyun.com/'
   },
   {
@@ -364,6 +357,27 @@ window.DOMAIN_COUPONS = [
     price: '$7.99 首年', original: '$17.99', discount: 56, validity: '限时',
     limit: '仅新客户；首年价',
     note: '官网直降，无需优惠码。续费 $17.99/年。',
+    link: 'https://www.hostinger.com/domain-name-search'
+  },
+  {
+    platform: 'Hostinger', country: '立陶宛', tlds: ['.store'], type: '注册', code: '', noCode: true,
+    price: '$0.99 首年', original: '$54.99', discount: 98, validity: '限时',
+    limit: '仅新客户；首年价',
+    note: '官网直降，无需优惠码。续费 $54.99/年，首年优惠只适合短期项目。',
+    link: 'https://www.hostinger.com/domain-name-search'
+  },
+  {
+    platform: 'Hostinger', country: '立陶宛', tlds: ['.pro'], type: '注册', code: '', noCode: true,
+    price: '$2.49 首年', original: '$31.99', discount: 92, validity: '限时',
+    limit: '仅新客户；首年价',
+    note: '官网直降，无需优惠码。续费 $31.99/年。',
+    link: 'https://www.hostinger.com/domain-name-search'
+  },
+  {
+    platform: 'Hostinger', country: '立陶宛', tlds: ['.tech'], type: '注册', code: '', noCode: true,
+    price: '$4.99 首年', original: '$63.99', discount: 92, validity: '限时',
+    limit: '仅新客户；首年价',
+    note: '官网直降，无需优惠码。续费 $63.99/年。',
     link: 'https://www.hostinger.com/domain-name-search'
   }
 ];
