@@ -129,7 +129,7 @@
 }</script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/theme.css?v=20261221-128586">
+<link rel="stylesheet" href="/assets/theme.css?v=20261221-043beb">
 <link rel="stylesheet" href="page.css?v=20261221-507006">
 <script src="/assets/site-shared.js?v=20261221-0568d1" defer></script>
 <script src="coupons.js?v=20261221-3ca847" defer></script>
@@ -141,7 +141,11 @@
 
 </head>
 <body>
-<div class="ad-note" role="note">所有弹窗均为广告</div>
+<div class="ad-note" id="adNote" role="note">
+  <span>所有弹窗均为广告</span>
+  <button type="button" class="ad-note-close" aria-label="关闭提示">×</button>
+</div>
+<script>(function(){var n=document.getElementById('adNote');if(!n)return;try{if(sessionStorage.getItem('adNoteHidden')){n.remove();return;}}catch(e){}n.querySelector('.ad-note-close').addEventListener('click',function(){n.remove();try{sessionStorage.setItem('adNoteHidden','1');}catch(e){}});})();</script>
 <div class="container">
 <header>
     <a class="back-link" href="/">← 回首页</a>

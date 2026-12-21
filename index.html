@@ -158,7 +158,7 @@
 }</script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/theme.css?v=20261221-128586">
+<link rel="stylesheet" href="/assets/theme.css?v=20261221-043beb">
 <link rel="stylesheet" href="/assets/home.css?v=20261221-e740f7">
 <script src="/assets/site-shared.js?v=20261221-0568d1" defer></script>
 <script src="/assets/home.js?v=20261221-aeb74c" defer></script>
@@ -168,7 +168,11 @@
 
 </head>
 <body class="home">
-<div class="ad-note" role="note">所有弹窗均为广告</div>
+<div class="ad-note" id="adNote" role="note">
+  <span>所有弹窗均为广告</span>
+  <button type="button" class="ad-note-close" aria-label="关闭提示">×</button>
+</div>
+<script>(function(){var n=document.getElementById('adNote');if(!n)return;try{if(sessionStorage.getItem('adNoteHidden')){n.remove();return;}}catch(e){}n.querySelector('.ad-note-close').addEventListener('click',function(){n.remove();try{sessionStorage.setItem('adNoteHidden','1');}catch(e){}});})();</script>
 <div class="wrap">
   <header class="hero">
     <span class="eyebrow">20 个在线工具 · 打开即用</span>

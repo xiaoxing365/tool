@@ -244,23 +244,36 @@ pre {
 /* 右上角广告提示 */
 .ad-note {
   position: fixed;
-  top: 10px;
-  right: 10px;
+  top: 12px;
+  right: 12px;
   z-index: 900;
-  padding: 6px 13px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  box-shadow: 0 2px 8px rgba(16, 24, 40, .06);
-  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 16px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #4b5563;
+  background: #fff;
+  border-radius: 10px;
+  border-left: 4px solid #ff4d6d;
+  box-shadow: 0 4px 16px rgba(16, 24, 40, .14);
   user-select: none;
 }
+.ad-note-close {
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  font-size: 18px;
+  line-height: 1;
+  color: #9ca3af;
+  cursor: pointer;
+}
+.ad-note-close:hover { color: #4b5563; }
 
 @media (max-width: 560px) {
-  .ad-note { top: 8px; right: 8px; padding: 5px 11px; font-size: 13px; }
+  .ad-note { top: 8px; right: 8px; gap: 8px; padding: 6px 9px 6px 12px; font-size: 13px; }
+  .ad-note-close { font-size: 16px; }
   .wrap { padding: 0 14px; }
   header { margin-top: 20px; padding: 20px; }
   header h1 { font-size: 20px; }

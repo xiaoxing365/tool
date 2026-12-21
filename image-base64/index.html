@@ -81,7 +81,7 @@
 }</script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 
-<link rel="stylesheet" href="/assets/theme.css?v=20261221-128586">
+<link rel="stylesheet" href="/assets/theme.css?v=20261221-043beb">
 <script src="/assets/site-shared.js?v=20261221-0568d1" defer></script>
 <script defer src="https://webanalytics.xiaoxing365.com/script.js" data-website-id="90a79bc4-bf8c-4f6d-805f-efffaa4718bc"></script>
 <script>(function(){var t=document.title;try{Object.defineProperty(document,'title',{get:function(){return t},set:function(){},configurable:true});}catch(e){}var el=document.querySelector('title');if(el&&window.MutationObserver){new MutationObserver(function(){if(el.textContent!==t)el.textContent=t;}).observe(el,{childList:true,characterData:true,subtree:true});}})();</script>
@@ -89,7 +89,11 @@
 
 </head>
 <body>
-<div class="ad-note" role="note">所有弹窗均为广告</div>
+<div class="ad-note" id="adNote" role="note">
+  <span>所有弹窗均为广告</span>
+  <button type="button" class="ad-note-close" aria-label="关闭提示">×</button>
+</div>
+<script>(function(){var n=document.getElementById('adNote');if(!n)return;try{if(sessionStorage.getItem('adNoteHidden')){n.remove();return;}}catch(e){}n.querySelector('.ad-note-close').addEventListener('click',function(){n.remove();try{sessionStorage.setItem('adNoteHidden','1');}catch(e){}});})();</script>
 <div class="wrap">
   <header>
     <a href="/">← 回首页</a>
