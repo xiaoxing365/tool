@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cron 表达式解析器 - 中文说明与下次执行时间 - 小兴365</title>
+<meta name="description" content="在线 Cron 表达式解析工具，输入 5 位 crontab 表达式即可查看中文含义、各字段取值和未来 5 次执行时间，支持别名和常用预设，纯前端本地计算。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/cron/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="Cron 表达式解析器 - 中文说明与下次执行时间 - 小兴365">
+<meta property="og:description" content="在线 Cron 表达式解析工具，输入 5 位 crontab 表达式即可查看中文含义、各字段取值和未来 5 次执行时间，支持别名和常用预设，纯前端本地计算。">
+<meta property="og:url" content="https://xiaoxing365.top/cron/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Cron 表达式解析器 - 中文说明与下次执行时间 - 小兴365">
+<meta name="twitter:description" content="在线 Cron 表达式解析工具，输入 5 位 crontab 表达式即可查看中文含义、各字段取值和未来 5 次执行时间，支持别名和常用预设，纯前端本地计算。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Cron 表达式解析",
+  "url": "https://xiaoxing365.top/cron/",
+  "description": "在线 Cron 表达式解析工具，输入 5 位 crontab 表达式即可查看中文含义、各字段取值和未来 5 次执行时间，支持别名和常用预设，纯前端本地计算。",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Cron 表达式解析",
+      "item": "https://xiaoxing365.top/cron/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "支持 6 位（带秒）的表达式吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不支持，这里按 Linux crontab 的 5 位格式解析：分钟、小时、日、月、星期。Quartz 那种带秒和年份的 6、7 位写法需要转换后再用。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "日和星期同时填写时按哪个算？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "按 Vixie cron 的规则，日和星期都有限制时满足任意一个就会触发；其中一个写 * 时按另一个限制执行。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "执行时间按哪个时区算？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "按你浏览器所在的本地时区计算，和服务器时区可能不同，部署前记得核对服务器时区。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/theme.css?v=20261223-beea76">
+<link rel="stylesheet" href="page.css?v=20261223-4e58ee">
+<script src="/assets/site-shared.js?v=20261223-0568d1" defer></script>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?62d85f0baf11c392f5276e7aba5823f1";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+
+<script>(function(){var t=document.title;try{Object.defineProperty(document,'title',{get:function(){return t},set:function(){},configurable:true});}catch(e){}var el=document.querySelector('title');if(el&&window.MutationObserver){new MutationObserver(function(){if(el.textContent!==t)el.textContent=t;}).observe(el,{childList:true,characterData:true,subtree:true});}})();</script>
+<script>(function(s){s.dataset.zone='12553004',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script>(function(s){s.dataset.zone='12534084',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>Cron 表达式解析</h1>
+    <p>解析 5 位 Cron 表达式，给出中文说明和未来执行时间</p>
+  </header>
+<main>
+    <label for="cronInput">Cron 表达式</label>
+    <input type="text" id="cronInput" value="0 9 * * 1-5" placeholder="例如 0 9 * * 1-5" spellcheck="false" autocomplete="off">
+    <div class="hint">格式：分（0-59） 时（0-23） 日（1-31） 月（1-12） 周（0-7，0 和 7 都是周日）</div>
+    <div class="actions">
+      <button type="button" class="secondary preset" data-cron="* * * * *">每分钟</button>
+      <button type="button" class="secondary preset" data-cron="*/5 * * * *">每 5 分钟</button>
+      <button type="button" class="secondary preset" data-cron="0 * * * *">每小时</button>
+      <button type="button" class="secondary preset" data-cron="0 0 * * *">每天零点</button>
+      <button type="button" class="secondary preset" data-cron="0 9 * * 1-5">工作日 9 点</button>
+      <button type="button" class="secondary preset" data-cron="0 0 1 * *">每月 1 日</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">中文说明</span>
+      </div>
+      <div class="cron-desc" id="desc">等待输入…</div>
+    </div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">字段解析</span>
+      </div>
+      <div class="cron-fields" id="fields"></div>
+    </div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">未来 5 次执行时间（本地时区）</span>
+      </div>
+      <pre id="nextRuns">等待输入…</pre>
+    </div>
+    <p class="hint">支持 * , - / 四种写法，月份可用 JAN-DEC，星期可用 SUN-SAT；也支持 @daily、@hourly 等别名。</p>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var inputEl = $('cronInput'), statusEl = $('status');
+  var descEl = $('desc'), fieldsEl = $('fields'), nextEl = $('nextRuns');
+
+  var ALIAS = {
+    '@yearly': '0 0 1 1 *', '@annually': '0 0 1 1 *', '@monthly': '0 0 1 * *',
+    '@weekly': '0 0 * * 0', '@daily': '0 0 * * *', '@midnight': '0 0 * * *', '@hourly': '0 * * * *'
+  };
+  var MONTH_NAMES = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
+  var DOW_NAMES = { SUN: 0, MON: 1, TUE: 2, WED: 3, THU: 4, FRI: 5, SAT: 6 };
+  var DOW_CN = ['日', '一', '二', '三', '四', '五', '六'];
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  function parseField(expr, min, max, nameMap, isDow) {
+    var s = String(expr).trim();
+    if (!s) throw new Error('字段不能为空');
+    if (nameMap) {
+      s = s.toUpperCase().replace(/[A-Z]{3}/g, function (m) {
+        return Object.prototype.hasOwnProperty.call(nameMap, m) ? String(nameMap[m]) : m;
+      });
+    }
+    var values = {};
+    s.split(',').forEach(function (part) {
+      part = part.trim();
+      if (!part) throw new Error('存在空的列表项');
+      var step = 1;
+      var rangePart = part;
+      var slash = part.indexOf('/');
+      if (slash >= 0) {
+        rangePart = part.slice(0, slash);
+        var stepStr = part.slice(slash + 1);
+        if (!/^\d+$/.test(stepStr) || Number(stepStr) < 1) throw new Error('步长必须是正整数：' + part);
+        step = Number(stepStr);
+      }
+      var lo, hi;
+      if (rangePart === '*') {
+        lo = min; hi = max;
+      } else if (rangePart.indexOf('-') >= 0) {
+        var ab = rangePart.split('-');
+        if (ab.length !== 2) throw new Error('范围写法不对：' + part);
+        lo = parseNum(ab[0], min, max, part);
+        hi = parseNum(ab[1], min, max, part);
+        if (lo > hi) throw new Error('范围起点大于终点：' + part);
+      } else {
+        lo = parseNum(rangePart, min, max, part);
+        hi = slash >= 0 ? max : lo;
+      }
+      for (var v = lo; v <= hi; v += step) {
+        values[isDow && v === 7 ? 0 : v] = true;
+      }
+    });
+    var list = Object.keys(values).map(Number).sort(function (a, b) { return a - b; });
+    if (!list.length) throw new Error('字段没有匹配的值');
+    return list;
+  }
+
+  function parseNum(s, min, max, part) {
+    if (!/^\d+$/.test(s)) throw new Error('无法识别的取值：' + part);
+    var n = Number(s);
+    if (n < min || n > max) throw new Error('取值 ' + n + ' 超出范围 ' + min + '-' + max);
+    return n;
+  }
+
+  function isAll(arr, min, max) {
+    return arr.length === (max - min + 1);
+  }
+
+  function toSet(arr) {
+    var set = {};
+    arr.forEach(function (v) { set[v] = true; });
+    return set;
+  }
+
+  function parseCron(expr) {
+    var raw = String(expr).trim();
+    if (!raw) throw new Error('请输入 Cron 表达式');
+    if (raw.charAt(0) === '@') {
+      var alias = ALIAS[raw.toLowerCase()];
+      if (!alias) throw new Error('不支持的别名：' + raw);
+      raw = alias;
+    }
+    var parts = raw.split(/\s+/);
+    if (parts.length !== 5) throw new Error('需要 5 个字段（分 时 日 月 周），当前有 ' + parts.length + ' 个');
+    var minute = parseField(parts[0], 0, 59, null, false);
+    var hour = parseField(parts[1], 0, 23, null, false);
+    var dom = parseField(parts[2], 1, 31, null, false);
+    var month = parseField(parts[3], 1, 12, MONTH_NAMES, false);
+    var dow = parseField(parts[4], 0, 7, DOW_NAMES, true);
+    return {
+      raw: raw, minute: minute, hour: hour, dom: dom, month: month, dow: dow,
+      domAll: parts[2].trim() === '*', dowAll: parts[4].trim() === '*',
+      monthAll: parts[3].trim() === '*',
+      minAll: parts[0].trim() === '*', hourAll: parts[1].trim() === '*',
+      minuteSet: toSet(minute), hourSet: toSet(hour), domSet: toSet(dom),
+      monthSet: toSet(month), dowSet: toSet(dow)
+    };
+  }
+
+  function summarize(arr, min, max, unit) {
+    if (isAll(arr, min, max)) return '全部（' + min + '–' + max + '）';
+    if (arr.length > 24) {
+      return arr.slice(0, 12).join(', ') + ' … ' + arr.slice(-3).join(', ') + '（共 ' + arr.length + ' 个' + (unit || '') + '）';
+    }
+    return arr.join(', ');
+  }
+
+  function describe(f) {
+    var dateText = '';
+    if (!f.monthAll) dateText += '每年 ' + f.month.join('、') + ' 月';
+    if (f.domAll && f.dowAll) {
+      dateText += (dateText ? ' ' : '') + '每天';
+    } else if (!f.domAll && f.dowAll) {
+      dateText += (dateText ? ' ' : '') + (f.monthAll ? '每月 ' : '') + f.dom.join('、') + ' 日';
+    } else if (f.domAll && !f.dowAll) {
+      dateText += (dateText ? ' ' : '') + '每' + f.dow.map(function (d) { return '周' + DOW_CN[d]; }).join('、');
+    } else {
+      dateText += (dateText ? ' ' : '') + (f.monthAll ? '每月 ' : '') + f.dom.join('、') + ' 日或每' +
+        f.dow.map(function (d) { return '周' + DOW_CN[d]; }).join('、');
+    }
+    var timeText;
+    if (f.minAll && f.hourAll) {
+      timeText = '每分钟';
+    } else if (f.hourAll && !f.minAll) {
+      timeText = '每小时的第 ' + f.minute.join('、') + ' 分';
+    } else if (!f.hourAll && f.minAll) {
+      timeText = f.hour.map(pad2).join('、') + ' 点内的每一分钟';
+    } else {
+      var times = [];
+      f.hour.forEach(function (h) {
+        f.minute.forEach(function (m) { times.push(pad2(h) + ':' + pad2(m)); });
+      });
+      timeText = times.length > 12
+        ? times.slice(0, 12).join('、') + ' 等 ' + times.length + ' 个时间点'
+        : times.join('、');
+    }
+    return dateText + ' ' + timeText;
+  }
+
+  function dayMatches(d, f) {
+    if (!f.monthSet[d.getMonth() + 1]) return false;
+    var domOk = !!f.domSet[d.getDate()];
+    var dowOk = !!f.dowSet[d.getDay()];
+    if (!f.domAll && !f.dowAll) return domOk || dowOk;
+    return domOk && dowOk;
+  }
+
+  function nextRuns(f, count) {
+    var start = new Date();
+    start.setSeconds(0, 0);
+    start.setMinutes(start.getMinutes() + 1);
+    var day = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    var res = [];
+    var maxDays = 366 * 5;
+    for (var i = 0; i < maxDays && res.length < count; i++) {
+      if (dayMatches(day, f)) {
+        var y = day.getFullYear(), mo = day.getMonth(), da = day.getDate();
+        for (var hi = 0; hi < f.hour.length && res.length < count; hi++) {
+          for (var mi = 0; mi < f.minute.length && res.length < count; mi++) {
+            var cand = new Date(y, mo, da, f.hour[hi], f.minute[mi], 0, 0);
+            if (cand.getTime() >= start.getTime()) res.push(cand);
+          }
+        }
+      }
+      day.setDate(day.getDate() + 1);
+    }
+    return res;
+  }
+
+  function formatDate(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) +
+      '（周' + DOW_CN[d.getDay()] + '）';
+  }
+
+  function render() {
+    statusEl.textContent = '';
+    var f;
+    try {
+      f = parseCron(inputEl.value);
+    } catch (e) {
+      descEl.textContent = '—';
+      fieldsEl.innerHTML = '';
+      nextEl.textContent = '—';
+      statusEl.textContent = '解析失败：' + (e.message || '格式不正确');
+      return;
+    }
+    descEl.textContent = describe(f);
+    fieldsEl.innerHTML =
+      '<div class="cron-field"><span>分钟</span><code>' + summarize(f.minute, 0, 59, ' 个') + '</code></div>' +
+      '<div class="cron-field"><span>小时</span><code>' + summarize(f.hour, 0, 23, ' 个') + '</code></div>' +
+      '<div class="cron-field"><span>日</span><code>' + summarize(f.dom, 1, 31, ' 个') + '</code></div>' +
+      '<div class="cron-field"><span>月</span><code>' + summarize(f.month, 1, 12, ' 个') + '</code></div>' +
+      '<div class="cron-field"><span>星期</span><code>' +
+      (isAll(f.dow, 0, 6) ? '全部（周日–周六）' : f.dow.map(function (d) { return '周' + DOW_CN[d]; }).join('、')) +
+      '</code></div>';
+    var runs = nextRuns(f, 5);
+    if (!runs.length) {
+      nextEl.textContent = '未来 5 年内没有匹配的执行时间（例如 2 月 31 日这种不存在的日期）。';
+    } else {
+      nextEl.textContent = runs.map(formatDate).join('\n');
+    }
+  }
+
+  inputEl.addEventListener('input', render);
+  Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (btn) {
+    btn.addEventListener('click', function () {
+      inputEl.value = btn.getAttribute('data-cron');
+      render();
+    });
+  });
+  render();
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 Cron 表达式解析</h2>
+  <p>写定时任务时，Cron 表达式里的 * / , - 很容易看错，配错一位就要等很久才发现。这个工具把 5 位表达式翻译成中文，列出每个字段实际匹配的值，并按当前时间算出接下来 5 次执行时间。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>在输入框填写 5 位 Cron 表达式，格式为「分 时 日 月 周」。</li>
+    <li>查看中文说明、字段解析和未来 5 次执行时间。</li>
+    <li>不确定写法时点下方预设，或对照字段提示修改。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>支持 6 位（带秒）的表达式吗？</h3>
+  <p>不支持，这里按 Linux crontab 的 5 位格式解析：分钟、小时、日、月、星期。Quartz 那种带秒和年份的 6、7 位写法需要转换后再用。</p>
+  <h3>日和星期同时填写时按哪个算？</h3>
+  <p>按 Vixie cron 的规则，日和星期都有限制时满足任意一个就会触发；其中一个写 * 时按另一个限制执行。</p>
+  <h3>执行时间按哪个时区算？</h3>
+  <p>按你浏览器所在的本地时区计算，和服务器时区可能不同，部署前记得核对服务器时区。</p>
+  <p class="updated">最后更新：2026-12-23</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/timestamp/">时间戳转换器</a>
+    <a href="/uuid/">UUID 生成器</a>
+    <a href="/password/">密码生成器</a>
+    <a href="/hash/">哈希计算</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+<!-- 弹窗广告弹出后，用渐变边框把广告卡片围起来，并在卡片下方附上说明 -->
+<div class="ad-vignette-frame" id="ad-vignette-frame" hidden>
+    <div class="ad-vignette-spacer"></div>
+    <div class="ad-vignette-foot">
+        <svg class="ad-vignette-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9.4" fill="none" stroke="#3d6bff" stroke-width="1.6"></circle>
+            <circle cx="12" cy="7.9" r="1.15" fill="#3d6bff"></circle>
+            <rect x="11.1" y="10.4" width="1.8" height="6.8" rx="0.9" fill="#3d6bff"></rect>
+        </svg>
+        <div class="ad-vignette-text">
+            <strong>广告 · 第三方内容</strong>
+            <span>第三方广告，与本站无关。点击广告右侧的 × 可关闭。</span>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var frame = document.getElementById('ad-vignette-frame');
+    if (!frame) return;
+    var spacer = frame.querySelector('.ad-vignette-spacer');
+    var foot = frame.querySelector('.ad-vignette-foot');
+    var B = 2; // 渐变边框粗细
+
+    function isVisible(el) {
+        if (!el || el.nodeType !== 1 || !el.isConnected) return false;
+        var cs = window.getComputedStyle(el);
+        if (!cs || cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
+        return true;
+    }
+
+    // Monetag 的弹窗/推送都是 fixed 定位、z-index 拉满的 iframe：
+    // 可能是占满视口的 vignette（里面再套一张广告卡片），也可能是右上角的小卡片（InPush）
+    function isPopupIframe(el) {
+        if (el.tagName !== 'IFRAME' || !isVisible(el)) return false;
+        var cs = window.getComputedStyle(el);
+        if (cs.position !== 'fixed' || parseInt(cs.zIndex, 10) < 1000000) return false;
+        var r = el.getBoundingClientRect();
+        if (r.width < 100 || r.height < 20) return false;
+        return r.right > 0 && r.bottom > 0 && r.left < window.innerWidth && r.top < window.innerHeight;
+    }
+
+    function findIframes() {
+        var list = document.querySelectorAll('iframe');
+        var found = [];
+        for (var i = 0; i < list.length; i++) {
+            if (isPopupIframe(list[i])) found.push(list[i]);
+        }
+        return found;
+    }
+
+    // 在弹窗 iframe 内找真正的广告卡片
+    function pickCard(doc) {
+        var dialog = doc.querySelector('[role="dialog"]');
+        if (dialog) return dialog;
+        if (!doc.body) return null;
+        var vw = doc.documentElement.clientWidth || doc.body.clientWidth;
+        var vh = doc.documentElement.clientHeight || doc.body.clientHeight;
+        var els = doc.body.querySelectorAll('*');
+        var best = null, bestArea = 0;
+        for (var i = 0; i < els.length && i < 400; i++) {
+            var el = els[i], tag = el.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'NOSCRIPT') continue;
+            var r = el.getBoundingClientRect();
+            if (r.width < 160 || r.height < 60) continue;
+            if (r.width > vw * 0.97 || r.height > vh * 0.95) continue;
+            if (r.left < -2 || r.top < -2 || r.right > vw + 2 || r.bottom > vh + 2) continue;
+            var area = r.width * r.height;
+            if (area > bestArea) { bestArea = area; best = el; }
+        }
+        return best;
+    }
+
+    function cardBox(iframe) {
+        var ir = iframe.getBoundingClientRect();
+        var box = { left: ir.left, top: ir.top, width: ir.width, height: ir.height };
+        var doc = null;
+        try { doc = iframe.contentDocument; } catch (e) {}
+        if (!doc || !doc.body) return box;
+        var card = pickCard(doc);
+        if (!card) return box;
+        var cr = card.getBoundingClientRect();
+        if (cr.width < 80 || cr.height < 40) return box;
+        var iw = iframe.clientWidth || ir.width;
+        var ih = iframe.clientHeight || ir.height;
+        var sx = ir.width / iw, sy = ir.height / ih;
+        box.left = ir.left + cr.left * sx;
+        box.top = ir.top + cr.top * sy;
+        box.width = cr.width * sx;
+        box.height = cr.height * sy;
+        return box;
+    }
+
+    function hide() {
+        if (!frame.hidden) frame.hidden = true;
+    }
+
+    function sync() {
+        var iframes = findIframes();
+        if (!iframes.length) { hide(); return; }
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var anchor = iframes[iframes.length - 1];
+        var last = anchor.getBoundingClientRect();
+        var box;
+        if (iframes.length === 1 && last.width >= vw * 0.9 && last.height >= vh * 0.9) {
+            // 占满视口的 vignette：取里面那张广告卡片的矩形
+            box = cardBox(anchor);
+        } else {
+            // 右上角/角落的推送卡片：按 iframe 自身（多个则取并集）
+            var left = last.left, top = last.top, right = last.right, bottom = last.bottom;
+            for (var i = 0; i < iframes.length; i++) {
+                var r = iframes[i].getBoundingClientRect();
+                if (r.left < left) left = r.left;
+                if (r.top < top) top = r.top;
+                if (r.right > right) right = r.right;
+                if (r.bottom > bottom) bottom = r.bottom;
+            }
+            box = { left: left, top: top, width: right - left, height: bottom - top };
+        }
+        if (box.width < 40 || box.height < 20) { hide(); return; }
+
+        // 挂在 iframe 后面，和它同层叠上下文时盖在广告上面
+        if (anchor.parentNode && anchor.nextSibling !== frame) {
+            anchor.parentNode.insertBefore(frame, anchor.nextSibling);
+        }
+
+        var width = Math.min(vw - 4, Math.round(box.width + B * 2));
+        var left = Math.round(Math.max(2, Math.min(vw - width - 2, box.left - B)));
+        frame.hidden = false;
+        frame.style.width = width + 'px';
+        frame.style.left = left + 'px';
+        spacer.style.height = Math.round(box.height + B) + 'px';
+        foot.style.width = '';
+        foot.style.left = '';
+        foot.style.bottom = '';
+        frame.removeAttribute('data-pos');
+
+        var footH = foot.offsetHeight;
+        var top = Math.round(box.top - B);
+        var pos = 'below';
+        if (top + box.height + B + footH > vh) {
+            if (top - footH >= 0) {
+                pos = 'above';
+                top = Math.round(top - footH);
+            } else {
+                pos = 'stuck';
+                top = Math.max(0, top);
+            }
+        }
+        frame.setAttribute('data-pos', pos);
+        frame.style.top = top + 'px';
+        if (pos === 'stuck') {
+            foot.style.width = width + 'px';
+            foot.style.left = left + 'px';
+            foot.style.bottom = '8px';
+        }
+    }
+
+    var timer = null;
+    function schedule() {
+        if (timer) return;
+        timer = window.setTimeout(function () { timer = null; sync(); }, 120);
+    }
+    if (window.MutationObserver) {
+        new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    window.addEventListener('resize', sync);
+    window.setInterval(sync, 500);
+})();
+</script>
+
+
+</body>
+</html>

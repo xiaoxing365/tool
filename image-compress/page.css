@@ -1,0 +1,26 @@
+input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.compress-info {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--code-bg);
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-line;
+  color: var(--fg);
+}
+.compress-preview {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--code-bg);
+  text-align: center;
+}
+.compress-preview[hidden] { display: none; }
+.compress-preview img {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}

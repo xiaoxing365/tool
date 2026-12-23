@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日期计算器 - 两个日期相差天数与日期加减 - 小兴365</title>
+<meta name="description" content="在线日期计算工具，可以算两个日期之间相差的天数、周数，也能给某个日期加上或减去若干天、周、月、年，结果精确到星期几，纯前端本地计算，不上传数据。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/date-calc/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="日期计算器 - 两个日期相差天数与日期加减 - 小兴365">
+<meta property="og:description" content="在线日期计算工具，可以算两个日期之间相差的天数、周数，也能给某个日期加上或减去若干天、周、月、年，结果精确到星期几，纯前端本地计算，不上传数据。">
+<meta property="og:url" content="https://xiaoxing365.top/date-calc/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="日期计算器 - 两个日期相差天数与日期加减 - 小兴365">
+<meta name="twitter:description" content="在线日期计算工具，可以算两个日期之间相差的天数、周数，也能给某个日期加上或减去若干天、周、月、年，结果精确到星期几，纯前端本地计算，不上传数据。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "日期计算器",
+  "url": "https://xiaoxing365.top/date-calc/",
+  "description": "在线日期计算工具，可以算两个日期之间相差的天数、周数，也能给某个日期加上或减去若干天、周、月、年，结果精确到星期几，纯前端本地计算，不上传数据。",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "日期计算器",
+      "item": "https://xiaoxing365.top/date-calc/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "相差天数是按日历日还是按小时算的？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "按日历日计算，不受夏令时和时分秒影响。比如 1 月 1 日和 1 月 2 日相差 1 天；如果首尾两天都要算进去，结果里会额外给出加 1 天的数值。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "按月加减遇到月底怎么处理？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "目标月份没有对应日期时会取该月最后一天。例如 1 月 31 日加一个月得到 2 月 28 日（闰年 29 日），不会跳到 3 月。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "日期会发送到服务器吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不会，计算全部在浏览器本地完成。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/theme.css?v=20261223-beea76">
+<script src="/assets/site-shared.js?v=20261223-0568d1" defer></script>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?62d85f0baf11c392f5276e7aba5823f1";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+
+<script>(function(){var t=document.title;try{Object.defineProperty(document,'title',{get:function(){return t},set:function(){},configurable:true});}catch(e){}var el=document.querySelector('title');if(el&&window.MutationObserver){new MutationObserver(function(){if(el.textContent!==t)el.textContent=t;}).observe(el,{childList:true,characterData:true,subtree:true});}})();</script>
+<script>(function(s){s.dataset.zone='12553004',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script>(function(s){s.dataset.zone='12534084',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>日期计算器</h1>
+    <p>计算两个日期相差多少天，或给指定日期加减天数、周、月、年</p>
+  </header>
+<main>
+    <div class="section-label">两个日期相差多少天</div>
+    <div class="grid-2">
+      <div>
+        <label for="dateA">开始日期</label>
+        <input type="date" id="dateA">
+      </div>
+      <div>
+        <label for="dateB">结束日期</label>
+        <input type="date" id="dateB">
+      </div>
+    </div>
+    <div class="status" id="statusA"></div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">相差结果</span>
+      </div>
+      <pre id="diffOut">—</pre>
+    </div>
+    <div class="section-label" style="margin-top:28px">日期加减</div>
+    <div class="grid-2">
+      <div>
+        <label for="baseDate">起始日期</label>
+        <input type="date" id="baseDate">
+      </div>
+      <div>
+        <label for="amount">数量</label>
+        <input type="number" id="amount" value="7" min="0" step="1">
+      </div>
+      <div>
+        <label for="unit">单位</label>
+        <select id="unit">
+          <option value="day" selected>天</option>
+          <option value="week">周</option>
+          <option value="month">月</option>
+          <option value="year">年</option>
+        </select>
+      </div>
+      <div>
+        <label for="direction">方向</label>
+        <select id="direction">
+          <option value="after" selected>之后（加）</option>
+          <option value="before">之前（减）</option>
+        </select>
+      </div>
+    </div>
+    <div class="status" id="statusB"></div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">计算结果</span>
+      </div>
+      <pre id="addOut">—</pre>
+    </div>
+    <p class="hint">相差天数按日历日计算；按月、按年加减时，目标月没有该日期会自动取当月最后一天。</p>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var dateAEl = $('dateA'), dateBEl = $('dateB'), diffOutEl = $('diffOut'), statusAEl = $('statusA');
+  var baseEl = $('baseDate'), amountEl = $('amount'), unitEl = $('unit'), dirEl = $('direction');
+  var addOutEl = $('addOut'), statusBEl = $('statusB');
+  var WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function fmtDate(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function fmtDateWithWeek(d) {
+    return fmtDate(d) + '（' + WEEK[d.getDay()] + '）';
+  }
+  function parseYmd(str) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str));
+    if (!m) return null;
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    var dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+    return dt;
+  }
+  function utcDay(d) { return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000; }
+  function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate(); }
+
+  function updateDiff() {
+    statusAEl.textContent = '';
+    var a = parseYmd(dateAEl.value), b = parseYmd(dateBEl.value);
+    if (!a || !b) {
+      diffOutEl.textContent = '请选择两个有效日期';
+      return;
+    }
+    var diff = utcDay(b) - utcDay(a);
+    var abs = Math.abs(diff);
+    var dirText = diff === 0 ? '两个日期是同一天' : (diff > 0 ? '结束日期比开始日期晚 ' : '结束日期比开始日期早 ');
+    var weeks = Math.floor(abs / 7);
+    var rest = abs % 7;
+    var lines = [
+      dirText + (diff === 0 ? '' : abs + ' 天'),
+      '按日历日相差：' + abs + ' 天',
+      '首尾两天都算：' + (abs + 1) + ' 天',
+      '折合：' + weeks + ' 周' + (rest ? ' ' + rest + ' 天' : ''),
+      '开始：' + fmtDateWithWeek(a),
+      '结束：' + fmtDateWithWeek(b)
+    ];
+    diffOutEl.textContent = lines.join('\n');
+  }
+
+  function addMonths(d, months) {
+    var y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+    var total = y * 12 + m + months;
+    var ny = Math.floor(total / 12), nm = total % 12;
+    var maxDay = daysInMonth(ny, nm);
+    return new Date(ny, nm, Math.min(day, maxDay));
+  }
+
+  function updateAdd() {
+    statusBEl.textContent = '';
+    var base = parseYmd(baseEl.value);
+    var raw = String(amountEl.value).trim();
+    var n = Number(raw);
+    if (!base || raw === '' || !isFinite(n) || n < 0 || Math.floor(n) !== n) {
+      addOutEl.textContent = '请填写起始日期和大于等于 0 的整数数量';
+      return;
+    }
+    var sign = dirEl.value === 'before' ? -1 : 1;
+    var unit = unitEl.value;
+    var result;
+    if (unit === 'day') {
+      result = new Date(base.getFullYear(), base.getMonth(), base.getDate() + sign * n);
+    } else if (unit === 'week') {
+      result = new Date(base.getFullYear(), base.getMonth(), base.getDate() + sign * n * 7);
+    } else if (unit === 'month') {
+      result = addMonths(base, sign * n);
+    } else {
+      result = addMonths(base, sign * n * 12);
+    }
+    var unitNames = { day: '天', week: '周', month: '个月', year: '年' };
+    addOutEl.textContent =
+      fmtDateWithWeek(base) + ' ' + (sign > 0 ? '往后加 ' : '往前减 ') + n + ' ' + unitNames[unit] + '\n' +
+      '= ' + fmtDateWithWeek(result);
+  }
+
+  function setDefaults() {
+    var now = new Date();
+    var today = fmtDate(now);
+    dateAEl.value = today;
+    var later = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 30);
+    dateBEl.value = fmtDate(later);
+    baseEl.value = today;
+  }
+
+  [dateAEl, dateBEl].forEach(function (el) { el.addEventListener('input', updateDiff); el.addEventListener('change', updateDiff); });
+  [baseEl, amountEl, unitEl, dirEl].forEach(function (el) { el.addEventListener('input', updateAdd); el.addEventListener('change', updateAdd); });
+
+  setDefaults();
+  updateDiff();
+  updateAdd();
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 日期计算器</h2>
+  <p>算项目还有多少天到期、合同哪天结束、纪念日前后相差多久，用日历数容易出错。这个工具提供两个常用功能：算两个日期之间的天数差，以及给一个日期加减天数、周、月、年。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>在第一组里选两个日期，下方会给出相差天数、是否含首尾和折合周数。</li>
+    <li>在第二组里选起始日期，填数量和单位，选择往后加或往前减。</li>
+    <li>结果实时更新，日期按你本地的日历日计算。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>相差天数是按日历日还是按小时算的？</h3>
+  <p>按日历日计算，不受夏令时和时分秒影响。比如 1 月 1 日和 1 月 2 日相差 1 天；如果首尾两天都要算进去，结果里会额外给出加 1 天的数值。</p>
+  <h3>按月加减遇到月底怎么处理？</h3>
+  <p>目标月份没有对应日期时会取该月最后一天。例如 1 月 31 日加一个月得到 2 月 28 日（闰年 29 日），不会跳到 3 月。</p>
+  <h3>日期会发送到服务器吗？</h3>
+  <p>不会，计算全部在浏览器本地完成。</p>
+  <p class="updated">最后更新：2026-12-23</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/timestamp/">时间戳转换器</a>
+    <a href="/uuid/">UUID 生成器</a>
+    <a href="/password/">密码生成器</a>
+    <a href="/hash/">哈希计算</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+<!-- 弹窗广告弹出后，用渐变边框把广告卡片围起来，并在卡片下方附上说明 -->
+<div class="ad-vignette-frame" id="ad-vignette-frame" hidden>
+    <div class="ad-vignette-spacer"></div>
+    <div class="ad-vignette-foot">
+        <svg class="ad-vignette-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9.4" fill="none" stroke="#3d6bff" stroke-width="1.6"></circle>
+            <circle cx="12" cy="7.9" r="1.15" fill="#3d6bff"></circle>
+            <rect x="11.1" y="10.4" width="1.8" height="6.8" rx="0.9" fill="#3d6bff"></rect>
+        </svg>
+        <div class="ad-vignette-text">
+            <strong>广告 · 第三方内容</strong>
+            <span>第三方广告，与本站无关。点击广告右侧的 × 可关闭。</span>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var frame = document.getElementById('ad-vignette-frame');
+    if (!frame) return;
+    var spacer = frame.querySelector('.ad-vignette-spacer');
+    var foot = frame.querySelector('.ad-vignette-foot');
+    var B = 2; // 渐变边框粗细
+
+    function isVisible(el) {
+        if (!el || el.nodeType !== 1 || !el.isConnected) return false;
+        var cs = window.getComputedStyle(el);
+        if (!cs || cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
+        return true;
+    }
+
+    // Monetag 的弹窗/推送都是 fixed 定位、z-index 拉满的 iframe：
+    // 可能是占满视口的 vignette（里面再套一张广告卡片），也可能是右上角的小卡片（InPush）
+    function isPopupIframe(el) {
+        if (el.tagName !== 'IFRAME' || !isVisible(el)) return false;
+        var cs = window.getComputedStyle(el);
+        if (cs.position !== 'fixed' || parseInt(cs.zIndex, 10) < 1000000) return false;
+        var r = el.getBoundingClientRect();
+        if (r.width < 100 || r.height < 20) return false;
+        return r.right > 0 && r.bottom > 0 && r.left < window.innerWidth && r.top < window.innerHeight;
+    }
+
+    function findIframes() {
+        var list = document.querySelectorAll('iframe');
+        var found = [];
+        for (var i = 0; i < list.length; i++) {
+            if (isPopupIframe(list[i])) found.push(list[i]);
+        }
+        return found;
+    }
+
+    // 在弹窗 iframe 内找真正的广告卡片
+    function pickCard(doc) {
+        var dialog = doc.querySelector('[role="dialog"]');
+        if (dialog) return dialog;
+        if (!doc.body) return null;
+        var vw = doc.documentElement.clientWidth || doc.body.clientWidth;
+        var vh = doc.documentElement.clientHeight || doc.body.clientHeight;
+        var els = doc.body.querySelectorAll('*');
+        var best = null, bestArea = 0;
+        for (var i = 0; i < els.length && i < 400; i++) {
+            var el = els[i], tag = el.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'NOSCRIPT') continue;
+            var r = el.getBoundingClientRect();
+            if (r.width < 160 || r.height < 60) continue;
+            if (r.width > vw * 0.97 || r.height > vh * 0.95) continue;
+            if (r.left < -2 || r.top < -2 || r.right > vw + 2 || r.bottom > vh + 2) continue;
+            var area = r.width * r.height;
+            if (area > bestArea) { bestArea = area; best = el; }
+        }
+        return best;
+    }
+
+    function cardBox(iframe) {
+        var ir = iframe.getBoundingClientRect();
+        var box = { left: ir.left, top: ir.top, width: ir.width, height: ir.height };
+        var doc = null;
+        try { doc = iframe.contentDocument; } catch (e) {}
+        if (!doc || !doc.body) return box;
+        var card = pickCard(doc);
+        if (!card) return box;
+        var cr = card.getBoundingClientRect();
+        if (cr.width < 80 || cr.height < 40) return box;
+        var iw = iframe.clientWidth || ir.width;
+        var ih = iframe.clientHeight || ir.height;
+        var sx = ir.width / iw, sy = ir.height / ih;
+        box.left = ir.left + cr.left * sx;
+        box.top = ir.top + cr.top * sy;
+        box.width = cr.width * sx;
+        box.height = cr.height * sy;
+        return box;
+    }
+
+    function hide() {
+        if (!frame.hidden) frame.hidden = true;
+    }
+
+    function sync() {
+        var iframes = findIframes();
+        if (!iframes.length) { hide(); return; }
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var anchor = iframes[iframes.length - 1];
+        var last = anchor.getBoundingClientRect();
+        var box;
+        if (iframes.length === 1 && last.width >= vw * 0.9 && last.height >= vh * 0.9) {
+            // 占满视口的 vignette：取里面那张广告卡片的矩形
+            box = cardBox(anchor);
+        } else {
+            // 右上角/角落的推送卡片：按 iframe 自身（多个则取并集）
+            var left = last.left, top = last.top, right = last.right, bottom = last.bottom;
+            for (var i = 0; i < iframes.length; i++) {
+                var r = iframes[i].getBoundingClientRect();
+                if (r.left < left) left = r.left;
+                if (r.top < top) top = r.top;
+                if (r.right > right) right = r.right;
+                if (r.bottom > bottom) bottom = r.bottom;
+            }
+            box = { left: left, top: top, width: right - left, height: bottom - top };
+        }
+        if (box.width < 40 || box.height < 20) { hide(); return; }
+
+        // 挂在 iframe 后面，和它同层叠上下文时盖在广告上面
+        if (anchor.parentNode && anchor.nextSibling !== frame) {
+            anchor.parentNode.insertBefore(frame, anchor.nextSibling);
+        }
+
+        var width = Math.min(vw - 4, Math.round(box.width + B * 2));
+        var left = Math.round(Math.max(2, Math.min(vw - width - 2, box.left - B)));
+        frame.hidden = false;
+        frame.style.width = width + 'px';
+        frame.style.left = left + 'px';
+        spacer.style.height = Math.round(box.height + B) + 'px';
+        foot.style.width = '';
+        foot.style.left = '';
+        foot.style.bottom = '';
+        frame.removeAttribute('data-pos');
+
+        var footH = foot.offsetHeight;
+        var top = Math.round(box.top - B);
+        var pos = 'below';
+        if (top + box.height + B + footH > vh) {
+            if (top - footH >= 0) {
+                pos = 'above';
+                top = Math.round(top - footH);
+            } else {
+                pos = 'stuck';
+                top = Math.max(0, top);
+            }
+        }
+        frame.setAttribute('data-pos', pos);
+        frame.style.top = top + 'px';
+        if (pos === 'stuck') {
+            foot.style.width = width + 'px';
+            foot.style.left = left + 'px';
+            foot.style.bottom = '8px';
+        }
+    }
+
+    var timer = null;
+    function schedule() {
+        if (timer) return;
+        timer = window.setTimeout(function () { timer = null; sync(); }, 120);
+    }
+    if (window.MutationObserver) {
+        new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    window.addEventListener('resize', sync);
+    window.setInterval(sync, 500);
+})();
+</script>
+
+
+</body>
+</html>

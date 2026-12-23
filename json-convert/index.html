@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON 转 TypeScript/Java 与 CSV 互转 - 小兴365</title>
+<meta name="description" content="在线 JSON 转换工具，把 JSON 生成 TypeScript 接口、Java 实体类，支持 JSON 与 CSV 互转，纯前端本地处理，适合接口对接和数据整理。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/json-convert/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="JSON 转 TypeScript/Java 与 CSV 互转 - 小兴365">
+<meta property="og:description" content="在线 JSON 转换工具，把 JSON 生成 TypeScript 接口、Java 实体类，支持 JSON 与 CSV 互转，纯前端本地处理，适合接口对接和数据整理。">
+<meta property="og:url" content="https://xiaoxing365.top/json-convert/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="JSON 转 TypeScript/Java 与 CSV 互转 - 小兴365">
+<meta name="twitter:description" content="在线 JSON 转换工具，把 JSON 生成 TypeScript 接口、Java 实体类，支持 JSON 与 CSV 互转，纯前端本地处理，适合接口对接和数据整理。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "JSON 转换",
+  "url": "https://xiaoxing365.top/json-convert/",
+  "description": "在线 JSON 转换工具，把 JSON 生成 TypeScript 接口、Java 实体类，支持 JSON 与 CSV 互转，纯前端本地处理，适合接口对接和数据整理。",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "JSON 转换",
+      "item": "https://xiaoxing365.top/json-convert/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "生成的 TypeScript 接口准确吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "工具按 JSON 样例推断类型，数字统一为 number，空数组或 null 会输出 any。字段是否可选按数组里对象字段出现情况判断，复杂接口建议再手动检查。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Java 实体为什么有的数字是 Integer，有的是 Double？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "整数且在 int 范围内的推断为 Integer，超出范围的用 Long，带小数点的用 Double。需要 BigDecimal 或 Long 时可以生成后再改。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "CSV 转 JSON 后数字为什么是字符串？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "为了避免把手机号、邮编这类前导零数据转坏，CSV 里的值统一按字符串输出，需要数字时在代码里自行转换。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/theme.css?v=20261223-beea76">
+<script src="/assets/site-shared.js?v=20261223-0568d1" defer></script>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?62d85f0baf11c392f5276e7aba5823f1";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+
+<script>(function(){var t=document.title;try{Object.defineProperty(document,'title',{get:function(){return t},set:function(){},configurable:true});}catch(e){}var el=document.querySelector('title');if(el&&window.MutationObserver){new MutationObserver(function(){if(el.textContent!==t)el.textContent=t;}).observe(el,{childList:true,characterData:true,subtree:true});}})();</script>
+<script>(function(s){s.dataset.zone='12553004',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script>(function(s){s.dataset.zone='12534084',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>JSON 转换</h1>
+    <p>JSON 转 TypeScript 接口、Java 实体，或与 CSV 互转</p>
+  </header>
+<main>
+    <label for="mode">转换类型</label>
+    <select id="mode">
+      <option value="ts" selected>JSON → TypeScript 接口</option>
+      <option value="java">JSON → Java 实体类</option>
+      <option value="csv">JSON → CSV</option>
+      <option value="csv2json">CSV → JSON</option>
+    </select>
+    <label for="input" id="inputLabel">输入 JSON</label>
+    <textarea id="input" placeholder="粘贴 JSON，例如 {&quot;name&quot;:&quot;小兴365&quot;,&quot;age&quot;:18}" spellcheck="false"></textarea>
+    <div class="actions">
+      <button type="button" class="primary" id="convertBtn">转换</button>
+      <button type="button" class="secondary" id="clearBtn">清空</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">转换结果</span>
+        <button type="button" class="copy-btn" id="copyBtn">复制</button>
+      </div>
+      <pre id="output">等待输入…</pre>
+    </div>
+    <p class="hint">所有转换都在浏览器本地完成；JSON 转 CSV 时，对象和数组类型的值会按 JSON 字符串写入单元格。</p>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var modeEl = $('mode'), inputEl = $('input'), outputEl = $('output');
+  var statusEl = $('status'), labelEl = $('inputLabel');
+
+  var PLACEHOLDERS = {
+    ts: '{\n  "name": "小兴365",\n  "age": 18,\n  "tags": ["工具", "建站"],\n  "profile": { "city": "杭州", "active": true }\n}',
+    java: '{\n  "name": "小兴365",\n  "age": 18,\n  "tags": ["工具", "建站"],\n  "profile": { "city": "杭州", "active": true }\n}',
+    csv: '[\n  { "name": "小兴365", "age": 18 },\n  { "name": "测试", "age": 20 }\n]',
+    csv2json: 'name,age\n小兴365,18\n测试,20'
+  };
+  var MODE_LABELS = {
+    ts: '输入 JSON', java: '输入 JSON', csv: '输入 JSON 数组', csv2json: '输入 CSV（首行为表头）'
+  };
+
+  function kindOf(v) {
+    if (v === null) return 'null';
+    if (Array.isArray(v)) return 'array';
+    return typeof v;
+  }
+
+  function toPascal(s) {
+    return String(s).replace(/(^|[^A-Za-z0-9]+)([A-Za-z0-9])/g, function (_, a, b) { return b.toUpperCase(); }).replace(/[^A-Za-z0-9]/g, '') || 'Item';
+  }
+
+  // ---------- TypeScript ----------
+  function tsInfer(values, name, ctx) {
+    var nonNull = values.filter(function (v) { return v !== null && v !== undefined; });
+    if (!nonNull.length) return 'any';
+    var kinds = {};
+    nonNull.forEach(function (v) { kinds[kindOf(v)] = true; });
+    var kindList = Object.keys(kinds);
+    if (kindList.length > 1) {
+      var parts = [];
+      kindList.forEach(function (k) {
+        if (k === 'array') {
+          var items = [];
+          nonNull.forEach(function (v) { if (Array.isArray(v)) items.push.apply(items, v); });
+          parts.push(items.length ? tsInfer(items, name, ctx) + '[]' : 'any[]');
+        } else if (k === 'object') {
+          var objs = nonNull.filter(function (v) { return kindOf(v) === 'object'; });
+          parts.push(tsObject(objs, name, ctx));
+        } else if (k === 'string') parts.push('string');
+        else if (k === 'number') parts.push('number');
+        else if (k === 'boolean') parts.push('boolean');
+      });
+      var uniq = parts.filter(function (p, i) { return parts.indexOf(p) === i; });
+      return uniq.length === 1 ? uniq[0] : uniq.join(' | ');
+    }
+    var k = kindList[0];
+    if (k === 'array') {
+      var items = [];
+      nonNull.forEach(function (v) { v.forEach(function (it) { items.push(it); }); });
+      return items.length ? tsInfer(items, name, ctx) + '[]' : 'any[]';
+    }
+    if (k === 'object') return tsObject(nonNull, name, ctx);
+    if (k === 'string') return 'string';
+    if (k === 'number') return 'number';
+    if (k === 'boolean') return 'boolean';
+    return 'any';
+  }
+
+  function uniqueName(base, ctx) {
+    var name = base;
+    var i = 2;
+    while (ctx.used[name]) { name = base + i; i++; }
+    ctx.used[name] = true;
+    return name;
+  }
+
+  function tsObject(objs, name, ctx) {
+    var ifaceName = uniqueName(toPascal(name), ctx);
+    var order = [];
+    var props = {};
+    objs.forEach(function (o) {
+      Object.keys(o).forEach(function (k) {
+        if (!props[k]) { props[k] = { values: [], present: 0 }; order.push(k); }
+        props[k].present++;
+      });
+    });
+    objs.forEach(function (o) {
+      order.forEach(function (k) {
+        if (Object.prototype.hasOwnProperty.call(o, k)) props[k].values.push(o[k]);
+      });
+    });
+    var lines = order.map(function (k) {
+      var p = props[k];
+      var type = tsInfer(p.values, ifaceName + toPascal(k), ctx);
+      var key = /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(k) ? k : JSON.stringify(k);
+      var opt = p.present < objs.length ? '?' : '';
+      return '  ' + key + opt + ': ' + type + ';';
+    });
+    ctx.interfaces.push('export interface ' + ifaceName + ' {\n' + lines.join('\n') + '\n}');
+    return ifaceName;
+  }
+
+  function toTypeScript(data) {
+    var ctx = { interfaces: [], used: {} };
+    if (Array.isArray(data)) {
+      var itemType = tsInfer(data, 'Item', ctx);
+      var head = 'export type Root = ' + itemType + ';';
+      return [head].concat(ctx.interfaces.reverse()).join('\n\n');
+    }
+    var t = tsInfer([data], 'Root', ctx);
+    if (ctx.interfaces.length) return ctx.interfaces.reverse().join('\n\n');
+    return 'export type Root = ' + t + ';';
+  }
+
+  // ---------- Java ----------
+  function javaNumType(values) {
+    var nums = values.filter(function (v) { return typeof v === 'number'; });
+    var allInt = nums.every(function (v) { return Number.isInteger(v); });
+    if (!allInt) return 'Double';
+    var max = 0;
+    nums.forEach(function (v) { max = Math.max(max, Math.abs(v)); });
+    return max > 2147483647 ? 'Long' : 'Integer';
+  }
+
+  function javaInfer(values, name, ctx) {
+    var nonNull = values.filter(function (v) { return v !== null && v !== undefined; });
+    if (!nonNull.length) return 'Object';
+    var kinds = {};
+    nonNull.forEach(function (v) { kinds[kindOf(v)] = true; });
+    var kindList = Object.keys(kinds);
+    if (kindList.length > 1) return 'Object';
+    var k = kindList[0];
+    if (k === 'string') return 'String';
+    if (k === 'boolean') return 'Boolean';
+    if (k === 'number') return javaNumType(nonNull);
+    if (k === 'array') {
+      var items = [];
+      nonNull.forEach(function (v) { items.push.apply(items, v); });
+      ctx.usesList = true;
+      if (!items.length) return 'List<Object>';
+      return 'List<' + javaInfer(items, name, ctx) + '>';
+    }
+    if (k === 'object') return javaClass(nonNull, name, ctx);
+    return 'Object';
+  }
+
+  function javaFieldName(k) {
+    var name = String(k).replace(/[^A-Za-z0-9_$]/g, '_');
+    if (/^[0-9]/.test(name)) name = '_' + name;
+    return name || 'field';
+  }
+
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function javaClass(objs, name, ctx) {
+    var clsName = uniqueName(toPascal(name), ctx);
+    var order = [];
+    var props = {};
+    objs.forEach(function (o) {
+      Object.keys(o).forEach(function (k) {
+        if (!props[k]) { props[k] = { values: [] }; order.push(k); }
+      });
+    });
+    objs.forEach(function (o) {
+      order.forEach(function (k) {
+        if (Object.prototype.hasOwnProperty.call(o, k)) props[k].values.push(o[k]);
+      });
+    });
+    var fields = [];
+    var methods = [];
+    var nested = [];
+    var usedFields = {};
+    order.forEach(function (k) {
+      var field = javaFieldName(k);
+      while (usedFields[field]) field += '_';
+      usedFields[field] = true;
+      var type = javaInfer(props[k].values, clsName + toPascal(k), ctx);
+      fields.push('    private ' + type + ' ' + field + ';');
+      methods.push(
+        '    public ' + type + ' get' + cap(field) + '() {\n        return ' + field + ';\n    }\n\n' +
+        '    public void set' + cap(field) + '(' + type + ' ' + field + ') {\n        this.' + field + ' = ' + field + ';\n    }'
+      );
+    });
+    // 收集嵌套类：javaInfer 过程中已经 push 到 ctx.classes，这里按引用顺序放进去
+    while (ctx.pending.length) {
+      var nestedCls = ctx.pending.shift();
+      nested.push(nestedCls.replace(/^public class /, 'public static class ').split('\n').map(function (line) { return '    ' + line; }).join('\n'));
+    }
+    var body = [];
+    if (fields.length) body.push(fields.join('\n'));
+    if (nested.length) body.push(nested.join('\n\n'));
+    if (methods.length) body.push(methods.join('\n\n'));
+    var cls = 'public class ' + clsName + ' {\n' + body.join('\n\n') + '\n}';
+    ctx.pending.push(cls);
+    return clsName;
+  }
+
+  function toJava(data) {
+    var ctx = { used: {}, pending: [], usesList: false };
+    if (Array.isArray(data)) {
+      ctx.usesList = true;
+      var itemType = javaInfer(data, 'Item', ctx);
+      var root = 'public class Root {\n    private List<' + itemType + '> items;\n}';
+      var out = ctx.pending.slice();
+      out.push(root);
+      return (ctx.usesList ? 'import java.util.List;\n\n' : '') + out.join('\n\n');
+    }
+    var t = javaInfer([data], 'Root', ctx);
+    var classes = ctx.pending.slice();
+    if (!classes.length) return '// 根节点不是对象，无法生成实体类';
+    return (ctx.usesList ? 'import java.util.List;\n\n' : '') + classes.join('\n\n');
+  }
+
+  // ---------- CSV ----------
+  function csvCell(v) {
+    if (v === null || v === undefined) return '';
+    var s = typeof v === 'object' ? JSON.stringify(v) : String(v);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function toCsv(data) {
+    var rows = Array.isArray(data) ? data : [data];
+    if (!rows.length) throw new Error('JSON 数组为空，没有可转换的数据');
+    var allObjects = rows.every(function (r) { return r && typeof r === 'object' && !Array.isArray(r); });
+    if (!allObjects) throw new Error('JSON 转 CSV 需要对象数组，或单个对象');
+    var cols = [];
+    rows.forEach(function (r) {
+      Object.keys(r).forEach(function (k) { if (cols.indexOf(k) === -1) cols.push(k); });
+    });
+    var lines = [cols.map(csvCell).join(',')];
+    rows.forEach(function (r) {
+      lines.push(cols.map(function (k) { return csvCell(r[k]); }).join(','));
+    });
+    return lines.join('\n');
+  }
+
+  function parseCsv(text) {
+    text = text.replace(/^\uFEFF/, '');
+    var rows = [], row = [], cur = '', inQuotes = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = false;
+        } else cur += ch;
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(cur); cur = '';
+      } else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cur); cur = '';
+        rows.push(row); row = [];
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+    return rows.filter(function (r) { return !(r.length === 1 && r[0] === ''); });
+  }
+
+  function csvToJson(text) {
+    var rows = parseCsv(text);
+    if (rows.length < 1) throw new Error('CSV 内容为空');
+    var headers = rows[0].map(function (h) { return h.trim(); });
+    if (headers.some(function (h) { return h === ''; })) throw new Error('CSV 表头存在空列名');
+    var out = [];
+    for (var i = 1; i < rows.length; i++) {
+      var obj = {};
+      headers.forEach(function (h, idx) { obj[h] = rows[i][idx] !== undefined ? rows[i][idx] : ''; });
+      out.push(obj);
+    }
+    return JSON.stringify(out, null, 2);
+  }
+
+  function convert() {
+    var raw = inputEl.value.trim();
+    statusEl.textContent = '';
+    if (!raw) {
+      outputEl.textContent = '等待输入…';
+      return;
+    }
+    var mode = modeEl.value;
+    try {
+      var result;
+      if (mode === 'csv2json') {
+        result = csvToJson(raw);
+      } else {
+        var data;
+        try {
+          data = JSON.parse(raw);
+        } catch (e) {
+          throw new Error('JSON 解析失败：' + (e.message || '格式不正确'));
+        }
+        if (mode === 'ts') result = toTypeScript(data);
+        else if (mode === 'java') result = toJava(data);
+        else result = toCsv(data);
+      }
+      outputEl.textContent = result;
+    } catch (e) {
+      outputEl.textContent = '—';
+      statusEl.textContent = e.message || '转换失败';
+    }
+  }
+
+  function syncMode() {
+    inputEl.placeholder = PLACEHOLDERS[modeEl.value];
+    labelEl.textContent = MODE_LABELS[modeEl.value];
+    if (inputEl.value.trim()) convert();
+    else outputEl.textContent = '等待输入…';
+  }
+
+  $('convertBtn').addEventListener('click', convert);
+  modeEl.addEventListener('change', syncMode);
+  $('clearBtn').addEventListener('click', function () {
+    inputEl.value = '';
+    outputEl.textContent = '等待输入…';
+    statusEl.textContent = '';
+    inputEl.focus();
+  });
+  $('copyBtn').addEventListener('click', function () {
+    var btn = this;
+    var text = outputEl.textContent;
+    if (!text || text === '等待输入…' || text === '—') return;
+    function done() {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  });
+
+  syncMode();
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 JSON 转换</h2>
+  <p>拿到接口返回的 JSON 后，常常要照着它写 TypeScript 接口或 Java 实体，手敲字段名又慢又容易拼错；整理数据时也常需要在 JSON 和 CSV 之间互转。这个工具根据 JSON 结构自动推断字段类型并生成代码，也能做 JSON 与 CSV 的互相转换。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>选择要转换的类型：TypeScript 接口、Java 实体、JSON 转 CSV 或 CSV 转 JSON。</li>
+    <li>把对应的 JSON 或 CSV 粘到输入框，点「转换」。</li>
+    <li>检查生成结果后点「复制」带走；类型推断只是按样例猜的，用之前再核对一遍。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>生成的 TypeScript 接口准确吗？</h3>
+  <p>工具按 JSON 样例推断类型，数字统一为 number，空数组或 null 会输出 any。字段是否可选按数组里对象字段出现情况判断，复杂接口建议再手动检查。</p>
+  <h3>Java 实体为什么有的数字是 Integer，有的是 Double？</h3>
+  <p>整数且在 int 范围内的推断为 Integer，超出范围的用 Long，带小数点的用 Double。需要 BigDecimal 或 Long 时可以生成后再改。</p>
+  <h3>CSV 转 JSON 后数字为什么是字符串？</h3>
+  <p>为了避免把手机号、邮编这类前导零数据转坏，CSV 里的值统一按字符串输出，需要数字时在代码里自行转换。</p>
+  <p class="updated">最后更新：2026-12-23</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/json-formatter/">JSON 格式化</a>
+    <a href="/html-entity/">HTML 实体编码解码</a>
+    <a href="/text-stats/">文本统计</a>
+    <a href="/text-diff/">文本对比</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+<!-- 弹窗广告弹出后，用渐变边框把广告卡片围起来，并在卡片下方附上说明 -->
+<div class="ad-vignette-frame" id="ad-vignette-frame" hidden>
+    <div class="ad-vignette-spacer"></div>
+    <div class="ad-vignette-foot">
+        <svg class="ad-vignette-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9.4" fill="none" stroke="#3d6bff" stroke-width="1.6"></circle>
+            <circle cx="12" cy="7.9" r="1.15" fill="#3d6bff"></circle>
+            <rect x="11.1" y="10.4" width="1.8" height="6.8" rx="0.9" fill="#3d6bff"></rect>
+        </svg>
+        <div class="ad-vignette-text">
+            <strong>广告 · 第三方内容</strong>
+            <span>第三方广告，与本站无关。点击广告右侧的 × 可关闭。</span>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var frame = document.getElementById('ad-vignette-frame');
+    if (!frame) return;
+    var spacer = frame.querySelector('.ad-vignette-spacer');
+    var foot = frame.querySelector('.ad-vignette-foot');
+    var B = 2; // 渐变边框粗细
+
+    function isVisible(el) {
+        if (!el || el.nodeType !== 1 || !el.isConnected) return false;
+        var cs = window.getComputedStyle(el);
+        if (!cs || cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
+        return true;
+    }
+
+    // Monetag 的弹窗/推送都是 fixed 定位、z-index 拉满的 iframe：
+    // 可能是占满视口的 vignette（里面再套一张广告卡片），也可能是右上角的小卡片（InPush）
+    function isPopupIframe(el) {
+        if (el.tagName !== 'IFRAME' || !isVisible(el)) return false;
+        var cs = window.getComputedStyle(el);
+        if (cs.position !== 'fixed' || parseInt(cs.zIndex, 10) < 1000000) return false;
+        var r = el.getBoundingClientRect();
+        if (r.width < 100 || r.height < 20) return false;
+        return r.right > 0 && r.bottom > 0 && r.left < window.innerWidth && r.top < window.innerHeight;
+    }
+
+    function findIframes() {
+        var list = document.querySelectorAll('iframe');
+        var found = [];
+        for (var i = 0; i < list.length; i++) {
+            if (isPopupIframe(list[i])) found.push(list[i]);
+        }
+        return found;
+    }
+
+    // 在弹窗 iframe 内找真正的广告卡片
+    function pickCard(doc) {
+        var dialog = doc.querySelector('[role="dialog"]');
+        if (dialog) return dialog;
+        if (!doc.body) return null;
+        var vw = doc.documentElement.clientWidth || doc.body.clientWidth;
+        var vh = doc.documentElement.clientHeight || doc.body.clientHeight;
+        var els = doc.body.querySelectorAll('*');
+        var best = null, bestArea = 0;
+        for (var i = 0; i < els.length && i < 400; i++) {
+            var el = els[i], tag = el.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'NOSCRIPT') continue;
+            var r = el.getBoundingClientRect();
+            if (r.width < 160 || r.height < 60) continue;
+            if (r.width > vw * 0.97 || r.height > vh * 0.95) continue;
+            if (r.left < -2 || r.top < -2 || r.right > vw + 2 || r.bottom > vh + 2) continue;
+            var area = r.width * r.height;
+            if (area > bestArea) { bestArea = area; best = el; }
+        }
+        return best;
+    }
+
+    function cardBox(iframe) {
+        var ir = iframe.getBoundingClientRect();
+        var box = { left: ir.left, top: ir.top, width: ir.width, height: ir.height };
+        var doc = null;
+        try { doc = iframe.contentDocument; } catch (e) {}
+        if (!doc || !doc.body) return box;
+        var card = pickCard(doc);
+        if (!card) return box;
+        var cr = card.getBoundingClientRect();
+        if (cr.width < 80 || cr.height < 40) return box;
+        var iw = iframe.clientWidth || ir.width;
+        var ih = iframe.clientHeight || ir.height;
+        var sx = ir.width / iw, sy = ir.height / ih;
+        box.left = ir.left + cr.left * sx;
+        box.top = ir.top + cr.top * sy;
+        box.width = cr.width * sx;
+        box.height = cr.height * sy;
+        return box;
+    }
+
+    function hide() {
+        if (!frame.hidden) frame.hidden = true;
+    }
+
+    function sync() {
+        var iframes = findIframes();
+        if (!iframes.length) { hide(); return; }
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var anchor = iframes[iframes.length - 1];
+        var last = anchor.getBoundingClientRect();
+        var box;
+        if (iframes.length === 1 && last.width >= vw * 0.9 && last.height >= vh * 0.9) {
+            // 占满视口的 vignette：取里面那张广告卡片的矩形
+            box = cardBox(anchor);
+        } else {
+            // 右上角/角落的推送卡片：按 iframe 自身（多个则取并集）
+            var left = last.left, top = last.top, right = last.right, bottom = last.bottom;
+            for (var i = 0; i < iframes.length; i++) {
+                var r = iframes[i].getBoundingClientRect();
+                if (r.left < left) left = r.left;
+                if (r.top < top) top = r.top;
+                if (r.right > right) right = r.right;
+                if (r.bottom > bottom) bottom = r.bottom;
+            }
+            box = { left: left, top: top, width: right - left, height: bottom - top };
+        }
+        if (box.width < 40 || box.height < 20) { hide(); return; }
+
+        // 挂在 iframe 后面，和它同层叠上下文时盖在广告上面
+        if (anchor.parentNode && anchor.nextSibling !== frame) {
+            anchor.parentNode.insertBefore(frame, anchor.nextSibling);
+        }
+
+        var width = Math.min(vw - 4, Math.round(box.width + B * 2));
+        var left = Math.round(Math.max(2, Math.min(vw - width - 2, box.left - B)));
+        frame.hidden = false;
+        frame.style.width = width + 'px';
+        frame.style.left = left + 'px';
+        spacer.style.height = Math.round(box.height + B) + 'px';
+        foot.style.width = '';
+        foot.style.left = '';
+        foot.style.bottom = '';
+        frame.removeAttribute('data-pos');
+
+        var footH = foot.offsetHeight;
+        var top = Math.round(box.top - B);
+        var pos = 'below';
+        if (top + box.height + B + footH > vh) {
+            if (top - footH >= 0) {
+                pos = 'above';
+                top = Math.round(top - footH);
+            } else {
+                pos = 'stuck';
+                top = Math.max(0, top);
+            }
+        }
+        frame.setAttribute('data-pos', pos);
+        frame.style.top = top + 'px';
+        if (pos === 'stuck') {
+            foot.style.width = width + 'px';
+            foot.style.left = left + 'px';
+            foot.style.bottom = '8px';
+        }
+    }
+
+    var timer = null;
+    function schedule() {
+        if (timer) return;
+        timer = window.setTimeout(function () { timer = null; sync(); }, 120);
+    }
+    if (window.MutationObserver) {
+        new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    window.addEventListener('resize', sync);
+    window.setInterval(sync, 500);
+})();
+</script>
+
+
+</body>
+</html>

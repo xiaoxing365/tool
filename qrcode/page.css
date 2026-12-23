@@ -1,0 +1,17 @@
+.qr-box {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--code-bg);
+}
+#qrCanvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+  border-radius: 6px;
+  image-rendering: pixelated;
+}
+#qrCanvas[hidden] { display: none; }

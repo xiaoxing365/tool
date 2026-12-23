@@ -1,0 +1,16 @@
+input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.gen-preview {
+  height: 150px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+}
+.gen-shadow-box {
+  width: 160px;
+  height: 96px;
+  margin: 20px auto 16px;
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.gen-code { margin-top: 12px; }
+.row > div[hidden] { display: none; }

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>进制转换与字节序工具 - 二进制/十六进制互转 - 小兴365</title>
+<meta name="description" content="在线进制转换工具，支持二、八、十、十六进制互转，可查看 8/16/32/64 位整数的补码、字节视图与大端小端排列，适合单片机寄存器配置、物联网协议解析和位运算调试。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/radix/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="进制转换与字节序工具 - 二进制/十六进制互转 - 小兴365">
+<meta property="og:description" content="在线进制转换工具，支持二、八、十、十六进制互转，可查看 8/16/32/64 位整数的补码、字节视图与大端小端排列，适合单片机寄存器配置、物联网协议解析和位运算调试。">
+<meta property="og:url" content="https://xiaoxing365.top/radix/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="进制转换与字节序工具 - 二进制/十六进制互转 - 小兴365">
+<meta name="twitter:description" content="在线进制转换工具，支持二、八、十、十六进制互转，可查看 8/16/32/64 位整数的补码、字节视图与大端小端排列，适合单片机寄存器配置、物联网协议解析和位运算调试。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "进制与字节转换",
+  "url": "https://xiaoxing365.top/radix/",
+  "description": "在线进制转换工具，支持二、八、十、十六进制互转，可查看 8/16/32/64 位整数的补码、字节视图与大端小端排列，适合单片机寄存器配置、物联网协议解析和位运算调试。",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "进制与字节转换",
+      "item": "https://xiaoxing365.top/radix/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "负数怎么输入？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "目前只接受非负整数。要看负数在内存里的补码表示，可以先把它换算成对应位宽的无符号值，例如 8 位下的 -1 就是 0xFF（255），工具会显示有符号值 -1。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "大端和小端字节序有什么区别？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "大端是高字节放在低地址，符合人阅读的习惯；小端是低字节放在低地址，x86 和不少 ARM 芯片用这种。比如 0x1234 按 16 位看，大端字节是 12 34，小端是 34 12。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "为什么 64 位要用 BigInt？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "JavaScript 普通数字只有 53 位精度，超过 2^53 会丢精度，所以工具内部用 BigInt 处理 64 位整数。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/theme.css?v=20261223-beea76">
+<script src="/assets/site-shared.js?v=20261223-0568d1" defer></script>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?62d85f0baf11c392f5276e7aba5823f1";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+
+<script>(function(){var t=document.title;try{Object.defineProperty(document,'title',{get:function(){return t},set:function(){},configurable:true});}catch(e){}var el=document.querySelector('title');if(el&&window.MutationObserver){new MutationObserver(function(){if(el.textContent!==t)el.textContent=t;}).observe(el,{childList:true,characterData:true,subtree:true});}})();</script>
+<script>(function(s){s.dataset.zone='12553004',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script>(function(s){s.dataset.zone='12534084',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>进制与字节转换</h1>
+    <p>二进制、八进制、十进制、十六进制互转，带字节视图</p>
+  </header>
+<main>
+    <label for="numInput">输入数值</label>
+    <input type="text" id="numInput" value="0x1A2B" placeholder="例如 255、0xFF、0b1010、0o17" spellcheck="false" autocomplete="off">
+    <div class="grid-2">
+      <div>
+        <label for="fromBase">输入进制</label>
+        <select id="fromBase">
+          <option value="auto" selected>自动识别</option>
+          <option value="10">十进制</option>
+          <option value="16">十六进制</option>
+          <option value="2">二进制</option>
+          <option value="8">八进制</option>
+        </select>
+      </div>
+      <div>
+        <label for="bitWidth">位宽</label>
+        <select id="bitWidth">
+          <option value="8">8 位（1 字节）</option>
+          <option value="16">16 位（2 字节）</option>
+          <option value="32" selected>32 位（4 字节）</option>
+          <option value="64">64 位（8 字节）</option>
+        </select>
+      </div>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">换算结果</span>
+        <button type="button" class="copy-btn" id="copyBtn">复制</button>
+      </div>
+      <pre id="result">等待输入…</pre>
+    </div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">字节视图</span>
+        <span class="badge" id="byteCount">—</span>
+      </div>
+      <pre id="bytes">等待输入…</pre>
+    </div>
+    <p class="hint">输入非负整数，可带 0x / 0b / 0o 前缀；下划线和空格会被忽略。超过所选位宽范围时会提示。</p>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var inputEl = $('numInput'), fromBaseEl = $('fromBase'), widthEl = $('bitWidth');
+  var statusEl = $('status'), resultEl = $('result'), bytesEl = $('bytes'), byteCountEl = $('byteCount');
+
+  // BigInt 不直接支持任意进制解析：先统一转成二进制字符串再解析
+  function decToBin(dec) {
+    var n = BigInt(dec);
+    return n.toString(2);
+  }
+  function octToBin(oct) {
+    var out = '';
+    for (var i = 0; i < oct.length; i++) {
+      out += ({ '0': '000', '1': '001', '2': '010', '3': '011', '4': '100', '5': '101', '6': '110', '7': '111' })[oct[i]];
+    }
+    return out;
+  }
+  function hexToBin(hex) {
+    var map = { '0': '0000', '1': '0001', '2': '0010', '3': '0011', '4': '0100', '5': '0101', '6': '0110', '7': '0111', '8': '1000', '9': '1001', a: '1010', b: '1011', c: '1100', d: '1101', e: '1110', f: '1111' };
+    var out = '';
+    for (var i = 0; i < hex.length; i++) out += map[hex[i].toLowerCase()];
+    return out;
+  }
+  function binToHex(bin) {
+    var pad = bin.length % 4 ? '0'.repeat(4 - (bin.length % 4)) : '';
+    var b = pad + bin, out = '';
+    var map = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'];
+    for (var i = 0; i < b.length; i += 4) {
+      out += map[parseInt(b.slice(i, i + 4), 2)];
+    }
+    return out.replace(/^0+(?=.)/, '') || '0';
+  }
+
+  function parseRaw(raw, baseSel) {
+    var s = String(raw).trim().replace(/[\s_]/g, '');
+    if (!s) return { empty: true };
+    var base = baseSel === 'auto' ? null : Number(baseSel);
+    var body = s;
+    if (base === null) {
+      if (/^0[xX]/.test(s)) { base = 16; body = s.slice(2); }
+      else if (/^0[bB]/.test(s)) { base = 2; body = s.slice(2); }
+      else if (/^0[oO]/.test(s)) { base = 8; body = s.slice(2); }
+      else base = 10;
+    } else if (base === 16 && /^0[xX]/.test(s)) body = s.slice(2);
+    else if (base === 2 && /^0[bB]/.test(s)) body = s.slice(2);
+    else if (base === 8 && /^0[oO]/.test(s)) body = s.slice(2);
+    if (body === '') return { error: '没有可识别的数字' };
+    var re = base === 16 ? /^[0-9a-fA-F]+$/ : base === 2 ? /^[01]+$/ : base === 8 ? /^[0-7]+$/ : /^[0-9]+$/;
+    if (!re.test(body)) {
+      var names = { 10: '十进制', 16: '十六进制', 2: '二进制', 8: '八进制' };
+      return { error: '不是有效的' + names[base] + '数字' };
+    }
+    var bin = base === 2 ? body : base === 8 ? octToBin(body) : base === 16 ? hexToBin(body) : decToBin(body);
+    bin = bin.replace(/^0+(?=.)/, '') || '0';
+    return { value: BigInt('0b' + bin), bin: bin };
+  }
+
+  function padBin(bin, width) {
+    if (bin.length >= width) return bin;
+    return '0'.repeat(width - bin.length) + bin;
+  }
+
+  function groupBits(bin, width) {
+    var out = [];
+    for (var i = 0; i < width; i += 4) {
+      var chunk = bin.slice(i, i + 4);
+      if (i > 0 && (i % 8) === 0) out.push(' ');
+      out.push(chunk);
+    }
+    return out.join('').trim();
+  }
+
+  function render() {
+    var width = Number(widthEl.value);
+    var parsed = parseRaw(inputEl.value, fromBaseEl.value);
+    statusEl.textContent = '';
+    if (parsed.empty) {
+      resultEl.textContent = '等待输入…';
+      bytesEl.textContent = '等待输入…';
+      byteCountEl.textContent = '—';
+      return;
+    }
+    if (parsed.error) {
+      resultEl.textContent = '—';
+      bytesEl.textContent = '—';
+      byteCountEl.textContent = '—';
+      statusEl.textContent = parsed.error;
+      return;
+    }
+    var v = parsed.value;
+    var max = (BigInt(1) << BigInt(width)) - BigInt(1);
+    if (v > max) {
+      resultEl.textContent = '—';
+      bytesEl.textContent = '—';
+      byteCountEl.textContent = '—';
+      statusEl.textContent = '数值超出 ' + width + ' 位无符号范围（最大 ' + max.toString(10) + '）。';
+      return;
+    }
+    var bin = padBin(v.toString(2), width);
+    var hex = binToHex(bin).padStart(width / 4, '0');
+    var oct = v.toString(8);
+    var dec = v.toString(10);
+    var signed = v;
+    if (bin.charAt(0) === '1') signed = v - (BigInt(1) << BigInt(width));
+
+    resultEl.textContent =
+      '十进制      ' + dec + '\n' +
+      '十六进制    0x' + hex + '\n' +
+      '二进制      0b' + bin + '\n' +
+      '八进制      0o' + oct + '\n' +
+      '有符号(补码) ' + signed.toString(10) + '\n' +
+      '按 4 位分组 ' + groupBits(bin, width);
+
+    var byteCount = width / 8;
+    var bytesBE = [];
+    var bytesLE = [];
+    for (var i = 0; i < byteCount; i++) {
+      bytesBE.push(hex.slice(i * 2, i * 2 + 2).toUpperCase());
+    }
+    for (var j = byteCount - 1; j >= 0; j--) {
+      bytesLE.push(hex.slice(j * 2, j * 2 + 2).toUpperCase());
+    }
+    byteCountEl.textContent = byteCount + ' 字节';
+    bytesEl.textContent =
+      '大端（高字节在前）  ' + bytesBE.join(' ') + '\n' +
+      '小端（低字节在前）  ' + bytesLE.join(' ');
+  }
+
+  [inputEl, fromBaseEl, widthEl].forEach(function (el) {
+    el.addEventListener('input', render);
+    el.addEventListener('change', render);
+  });
+
+  $('copyBtn').addEventListener('click', function () {
+    var btn = this;
+    var text = resultEl.textContent + '\n\n' + bytesEl.textContent;
+    if (resultEl.textContent === '等待输入…' || resultEl.textContent === '—') return;
+    function done() {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  });
+
+  render();
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 进制与字节转换</h2>
+  <p>写单片机程序、看芯片手册或解析设备报文时，寄存器值经常要在十进制、十六进制和二进制之间来回换算，还要知道每个字节在内存里怎么排。这个工具同时给出四种进制的写法、补码和有符号值，以及按位宽展开的大端、小端字节视图。</p>
+  <p class="article-link">延伸阅读：<a href="https://xiaoxing365.com/posts/%E8%AE%BE%E5%A4%87%E6%8E%A5%E5%85%A5%E4%B8%8E%E5%AF%84%E5%AD%98%E5%99%A8%E9%85%8D%E7%BD%AE%E9%80%9F%E6%9F%A5/" target="_blank" rel="noopener">设备接入与寄存器配置速查</a></p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>在输入框填一个非负整数，可以带 0x、0b、0o 前缀。</li>
+    <li>选择输入进制（默认自动识别）和位宽（8 / 16 / 32 / 64）。</li>
+    <li>查看下方各进制结果和字节视图，需要哪段点「复制」带走。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>负数怎么输入？</h3>
+  <p>目前只接受非负整数。要看负数在内存里的补码表示，可以先把它换算成对应位宽的无符号值，例如 8 位下的 -1 就是 0xFF（255），工具会显示有符号值 -1。</p>
+  <h3>大端和小端字节序有什么区别？</h3>
+  <p>大端是高字节放在低地址，符合人阅读的习惯；小端是低字节放在低地址，x86 和不少 ARM 芯片用这种。比如 0x1234 按 16 位看，大端字节是 12 34，小端是 34 12。</p>
+  <h3>为什么 64 位要用 BigInt？</h3>
+  <p>JavaScript 普通数字只有 53 位精度，超过 2^53 会丢精度，所以工具内部用 BigInt 处理 64 位整数。</p>
+  <p class="updated">最后更新：2026-12-23</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/encoding-converter/">文本编码转换器</a>
+    <a href="/base64/">Base64 编码解码</a>
+    <a href="/url-encode/">URL 编码解码</a>
+    <a href="/image-base64/">图片转 Base64</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+<!-- 弹窗广告弹出后，用渐变边框把广告卡片围起来，并在卡片下方附上说明 -->
+<div class="ad-vignette-frame" id="ad-vignette-frame" hidden>
+    <div class="ad-vignette-spacer"></div>
+    <div class="ad-vignette-foot">
+        <svg class="ad-vignette-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9.4" fill="none" stroke="#3d6bff" stroke-width="1.6"></circle>
+            <circle cx="12" cy="7.9" r="1.15" fill="#3d6bff"></circle>
+            <rect x="11.1" y="10.4" width="1.8" height="6.8" rx="0.9" fill="#3d6bff"></rect>
+        </svg>
+        <div class="ad-vignette-text">
+            <strong>广告 · 第三方内容</strong>
+            <span>第三方广告，与本站无关。点击广告右侧的 × 可关闭。</span>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var frame = document.getElementById('ad-vignette-frame');
+    if (!frame) return;
+    var spacer = frame.querySelector('.ad-vignette-spacer');
+    var foot = frame.querySelector('.ad-vignette-foot');
+    var B = 2; // 渐变边框粗细
+
+    function isVisible(el) {
+        if (!el || el.nodeType !== 1 || !el.isConnected) return false;
+        var cs = window.getComputedStyle(el);
+        if (!cs || cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
+        return true;
+    }
+
+    // Monetag 的弹窗/推送都是 fixed 定位、z-index 拉满的 iframe：
+    // 可能是占满视口的 vignette（里面再套一张广告卡片），也可能是右上角的小卡片（InPush）
+    function isPopupIframe(el) {
+        if (el.tagName !== 'IFRAME' || !isVisible(el)) return false;
+        var cs = window.getComputedStyle(el);
+        if (cs.position !== 'fixed' || parseInt(cs.zIndex, 10) < 1000000) return false;
+        var r = el.getBoundingClientRect();
+        if (r.width < 100 || r.height < 20) return false;
+        return r.right > 0 && r.bottom > 0 && r.left < window.innerWidth && r.top < window.innerHeight;
+    }
+
+    function findIframes() {
+        var list = document.querySelectorAll('iframe');
+        var found = [];
+        for (var i = 0; i < list.length; i++) {
+            if (isPopupIframe(list[i])) found.push(list[i]);
+        }
+        return found;
+    }
+
+    // 在弹窗 iframe 内找真正的广告卡片
+    function pickCard(doc) {
+        var dialog = doc.querySelector('[role="dialog"]');
+        if (dialog) return dialog;
+        if (!doc.body) return null;
+        var vw = doc.documentElement.clientWidth || doc.body.clientWidth;
+        var vh = doc.documentElement.clientHeight || doc.body.clientHeight;
+        var els = doc.body.querySelectorAll('*');
+        var best = null, bestArea = 0;
+        for (var i = 0; i < els.length && i < 400; i++) {
+            var el = els[i], tag = el.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'NOSCRIPT') continue;
+            var r = el.getBoundingClientRect();
+            if (r.width < 160 || r.height < 60) continue;
+            if (r.width > vw * 0.97 || r.height > vh * 0.95) continue;
+            if (r.left < -2 || r.top < -2 || r.right > vw + 2 || r.bottom > vh + 2) continue;
+            var area = r.width * r.height;
+            if (area > bestArea) { bestArea = area; best = el; }
+        }
+        return best;
+    }
+
+    function cardBox(iframe) {
+        var ir = iframe.getBoundingClientRect();
+        var box = { left: ir.left, top: ir.top, width: ir.width, height: ir.height };
+        var doc = null;
+        try { doc = iframe.contentDocument; } catch (e) {}
+        if (!doc || !doc.body) return box;
+        var card = pickCard(doc);
+        if (!card) return box;
+        var cr = card.getBoundingClientRect();
+        if (cr.width < 80 || cr.height < 40) return box;
+        var iw = iframe.clientWidth || ir.width;
+        var ih = iframe.clientHeight || ir.height;
+        var sx = ir.width / iw, sy = ir.height / ih;
+        box.left = ir.left + cr.left * sx;
+        box.top = ir.top + cr.top * sy;
+        box.width = cr.width * sx;
+        box.height = cr.height * sy;
+        return box;
+    }
+
+    function hide() {
+        if (!frame.hidden) frame.hidden = true;
+    }
+
+    function sync() {
+        var iframes = findIframes();
+        if (!iframes.length) { hide(); return; }
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var anchor = iframes[iframes.length - 1];
+        var last = anchor.getBoundingClientRect();
+        var box;
+        if (iframes.length === 1 && last.width >= vw * 0.9 && last.height >= vh * 0.9) {
+            // 占满视口的 vignette：取里面那张广告卡片的矩形
+            box = cardBox(anchor);
+        } else {
+            // 右上角/角落的推送卡片：按 iframe 自身（多个则取并集）
+            var left = last.left, top = last.top, right = last.right, bottom = last.bottom;
+            for (var i = 0; i < iframes.length; i++) {
+                var r = iframes[i].getBoundingClientRect();
+                if (r.left < left) left = r.left;
+                if (r.top < top) top = r.top;
+                if (r.right > right) right = r.right;
+                if (r.bottom > bottom) bottom = r.bottom;
+            }
+            box = { left: left, top: top, width: right - left, height: bottom - top };
+        }
+        if (box.width < 40 || box.height < 20) { hide(); return; }
+
+        // 挂在 iframe 后面，和它同层叠上下文时盖在广告上面
+        if (anchor.parentNode && anchor.nextSibling !== frame) {
+            anchor.parentNode.insertBefore(frame, anchor.nextSibling);
+        }
+
+        var width = Math.min(vw - 4, Math.round(box.width + B * 2));
+        var left = Math.round(Math.max(2, Math.min(vw - width - 2, box.left - B)));
+        frame.hidden = false;
+        frame.style.width = width + 'px';
+        frame.style.left = left + 'px';
+        spacer.style.height = Math.round(box.height + B) + 'px';
+        foot.style.width = '';
+        foot.style.left = '';
+        foot.style.bottom = '';
+        frame.removeAttribute('data-pos');
+
+        var footH = foot.offsetHeight;
+        var top = Math.round(box.top - B);
+        var pos = 'below';
+        if (top + box.height + B + footH > vh) {
+            if (top - footH >= 0) {
+                pos = 'above';
+                top = Math.round(top - footH);
+            } else {
+                pos = 'stuck';
+                top = Math.max(0, top);
+            }
+        }
+        frame.setAttribute('data-pos', pos);
+        frame.style.top = top + 'px';
+        if (pos === 'stuck') {
+            foot.style.width = width + 'px';
+            foot.style.left = left + 'px';
+            foot.style.bottom = '8px';
+        }
+    }
+
+    var timer = null;
+    function schedule() {
+        if (timer) return;
+        timer = window.setTimeout(function () { timer = null; sync(); }, 120);
+    }
+    if (window.MutationObserver) {
+        new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    window.addEventListener('resize', sync);
+    window.setInterval(sync, 500);
+})();
+</script>
+
+
+</body>
+</html>

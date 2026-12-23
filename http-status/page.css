@@ -1,0 +1,28 @@
+.status-list { margin-top: 20px; }
+.status-group { margin-bottom: 22px; }
+.status-group h2 { font-size: 15px; font-weight: 700; margin: 0 0 10px; }
+.status-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 7px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--code-bg);
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.status-row:hover { border-color: var(--accent); }
+.status-code {
+  flex: none;
+  min-width: 44px;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.status-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.status-text strong { font-size: 13.5px; font-weight: 600; }
+.status-text span { font-size: 13px; color: var(--muted); line-height: 1.65; }
+.status-empty { padding: 24px 14px; text-align: center; color: var(--muted); font-size: 13.5px; }

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>命名风格转换 - camelCase 与 snake_case - 小兴365</title>
+<meta name="description" content="在线命名风格转换工具，把变量名、字段名在 camelCase、PascalCase、snake_case、kebab-case、CONSTANT_CASE 等写法之间互转，适合字段对接。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/case-converter/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="命名风格转换 - camelCase 与 snake_case - 小兴365">
+<meta property="og:description" content="在线命名风格转换工具，把变量名、字段名在 camelCase、PascalCase、snake_case、kebab-case、CONSTANT_CASE 等写法之间互转，适合字段对接。">
+<meta property="og:url" content="https://xiaoxing365.top/case-converter/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="命名风格转换 - camelCase 与 snake_case - 小兴365">
+<meta name="twitter:description" content="在线命名风格转换工具，把变量名、字段名在 camelCase、PascalCase、snake_case、kebab-case、CONSTANT_CASE 等写法之间互转，适合字段对接。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "命名风格转换",
+  "url": "https://xiaoxing365.top/case-converter/",
+  "description": "在线命名风格转换工具，把变量名、字段名在 camelCase、PascalCase、snake_case、kebab-case、CONSTANT_CASE 等写法之间互转，适合字段对接。",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "命名风格转换",
+      "item": "https://xiaoxing365.top/case-converter/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "中文或符号能转换吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "工具只处理英文字母和数字，空格、下划线、连字符等符号会被当作分隔符，中文会原样保留在单词里，不参与大小写转换。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "缩写怎么处理？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "像 HTTPResponse 这样的写法会拆成 HTTP 和 Response 两个词，转成 camelCase 后是 httpResponse，转成 CONSTANT_CASE 后是 HTTP_RESPONSE。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "数据会被上传吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不会，转换在浏览器本地完成。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/theme.css?v=20261223-beea76">
+<link rel="stylesheet" href="page.css?v=20261223-ab5732">
+<script src="/assets/site-shared.js?v=20261223-0568d1" defer></script>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?62d85f0baf11c392f5276e7aba5823f1";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+
+<script>(function(){var t=document.title;try{Object.defineProperty(document,'title',{get:function(){return t},set:function(){},configurable:true});}catch(e){}var el=document.querySelector('title');if(el&&window.MutationObserver){new MutationObserver(function(){if(el.textContent!==t)el.textContent=t;}).observe(el,{childList:true,characterData:true,subtree:true});}})();</script>
+<script>(function(s){s.dataset.zone='12553004',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script>(function(s){s.dataset.zone='12534084',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>命名风格转换</h1>
+    <p>camelCase、PascalCase、snake_case、kebab-case 等命名风格互转</p>
+  </header>
+<main>
+    <label for="input">输入文本</label>
+    <input type="text" id="input" value="user_profile_name" placeholder="例如 user_name、userProfile、user-profile" spellcheck="false" autocomplete="off">
+    <div class="hint">支持空格、下划线、连字符、点号分隔，也能识别 camelCase 和 PascalCase 的单词边界。</div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">转换结果</span>
+      </div>
+      <div class="case-list" id="caseList"></div>
+    </div>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var inputEl = $('input'), listEl = $('caseList');
+
+  var ROWS = [
+    { key: 'camel', label: 'camelCase' },
+    { key: 'pascal', label: 'PascalCase' },
+    { key: 'snake', label: 'snake_case' },
+    { key: 'kebab', label: 'kebab-case' },
+    { key: 'constant', label: 'CONSTANT_CASE' },
+    { key: 'dot', label: 'dot.case' },
+    { key: 'title', label: 'Title Case' },
+    { key: 'lower', label: '全小写' },
+    { key: 'upper', label: '全大写' }
+  ];
+
+  function splitWords(str) {
+    return String(str)
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      .replace(/[^A-Za-z0-9\u4e00-\u9fa5]+/g, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+  }
+
+  function build(words) {
+    var lower = words.map(function (w) { return w.toLowerCase(); });
+    var cap = words.map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); });
+    return {
+      camel: lower.map(function (w, i) { return i === 0 ? w : cap[i]; }).join(''),
+      pascal: cap.join(''),
+      snake: lower.join('_'),
+      kebab: lower.join('-'),
+      constant: words.map(function (w) { return w.toUpperCase(); }).join('_'),
+      dot: lower.join('.'),
+      title: cap.join(' '),
+      lower: lower.join(' '),
+      upper: words.map(function (w) { return w.toUpperCase(); }).join(' ')
+    };
+  }
+
+  function render() {
+    var words = splitWords(inputEl.value);
+    var values = words.length ? build(words) : null;
+    if (!listEl.children.length) {
+      ROWS.forEach(function (row) {
+        var item = document.createElement('div');
+        item.className = 'case-item';
+        var label = document.createElement('span');
+        label.className = 'case-label';
+        label.textContent = row.label;
+        var value = document.createElement('code');
+        value.className = 'case-value';
+        value.id = 'case-' + row.key;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy-btn';
+        btn.textContent = '复制';
+        btn.setAttribute('data-target', 'case-' + row.key);
+        item.appendChild(label);
+        item.appendChild(value);
+        item.appendChild(btn);
+        listEl.appendChild(item);
+      });
+    }
+    ROWS.forEach(function (row) {
+      var el = $('case-' + row.key);
+      el.textContent = values ? values[row.key] : '—';
+      el.title = values ? values[row.key] : '';
+    });
+  }
+
+  listEl.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.copy-btn') : null;
+    if (!btn) return;
+    var target = $(btn.getAttribute('data-target'));
+    var text = target ? target.textContent : '';
+    if (!text || text === '—') return;
+    function done() {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制'; }, 1200);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  });
+
+  inputEl.addEventListener('input', render);
+  render();
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 命名风格转换</h2>
+  <p>后端用 snake_case、前端用 camelCase，数据库字段和接口参数经常要对一遍；手改容易漏掉下划线或大小写。这个工具把一段英文标识符拆成单词，一次给出九种常见命名写法，输入时实时更新。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>在输入框填写英文单词、变量名或标题，例如 user_name 或 userProfile。</li>
+    <li>下方会实时列出 camelCase、snake_case、kebab-case 等九种写法。</li>
+    <li>点对应行的「复制」按钮取走需要的结果。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>中文或符号能转换吗？</h3>
+  <p>工具只处理英文字母和数字，空格、下划线、连字符等符号会被当作分隔符，中文会原样保留在单词里，不参与大小写转换。</p>
+  <h3>缩写怎么处理？</h3>
+  <p>像 HTTPResponse 这样的写法会拆成 HTTP 和 Response 两个词，转成 camelCase 后是 httpResponse，转成 CONSTANT_CASE 后是 HTTP_RESPONSE。</p>
+  <h3>数据会被上传吗？</h3>
+  <p>不会，转换在浏览器本地完成。</p>
+  <p class="updated">最后更新：2026-12-23</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/json-formatter/">JSON 格式化</a>
+    <a href="/html-entity/">HTML 实体编码解码</a>
+    <a href="/text-stats/">文本统计</a>
+    <a href="/text-diff/">文本对比</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+<!-- 弹窗广告弹出后，用渐变边框把广告卡片围起来，并在卡片下方附上说明 -->
+<div class="ad-vignette-frame" id="ad-vignette-frame" hidden>
+    <div class="ad-vignette-spacer"></div>
+    <div class="ad-vignette-foot">
+        <svg class="ad-vignette-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9.4" fill="none" stroke="#3d6bff" stroke-width="1.6"></circle>
+            <circle cx="12" cy="7.9" r="1.15" fill="#3d6bff"></circle>
+            <rect x="11.1" y="10.4" width="1.8" height="6.8" rx="0.9" fill="#3d6bff"></rect>
+        </svg>
+        <div class="ad-vignette-text">
+            <strong>广告 · 第三方内容</strong>
+            <span>第三方广告，与本站无关。点击广告右侧的 × 可关闭。</span>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var frame = document.getElementById('ad-vignette-frame');
+    if (!frame) return;
+    var spacer = frame.querySelector('.ad-vignette-spacer');
+    var foot = frame.querySelector('.ad-vignette-foot');
+    var B = 2; // 渐变边框粗细
+
+    function isVisible(el) {
+        if (!el || el.nodeType !== 1 || !el.isConnected) return false;
+        var cs = window.getComputedStyle(el);
+        if (!cs || cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
+        return true;
+    }
+
+    // Monetag 的弹窗/推送都是 fixed 定位、z-index 拉满的 iframe：
+    // 可能是占满视口的 vignette（里面再套一张广告卡片），也可能是右上角的小卡片（InPush）
+    function isPopupIframe(el) {
+        if (el.tagName !== 'IFRAME' || !isVisible(el)) return false;
+        var cs = window.getComputedStyle(el);
+        if (cs.position !== 'fixed' || parseInt(cs.zIndex, 10) < 1000000) return false;
+        var r = el.getBoundingClientRect();
+        if (r.width < 100 || r.height < 20) return false;
+        return r.right > 0 && r.bottom > 0 && r.left < window.innerWidth && r.top < window.innerHeight;
+    }
+
+    function findIframes() {
+        var list = document.querySelectorAll('iframe');
+        var found = [];
+        for (var i = 0; i < list.length; i++) {
+            if (isPopupIframe(list[i])) found.push(list[i]);
+        }
+        return found;
+    }
+
+    // 在弹窗 iframe 内找真正的广告卡片
+    function pickCard(doc) {
+        var dialog = doc.querySelector('[role="dialog"]');
+        if (dialog) return dialog;
+        if (!doc.body) return null;
+        var vw = doc.documentElement.clientWidth || doc.body.clientWidth;
+        var vh = doc.documentElement.clientHeight || doc.body.clientHeight;
+        var els = doc.body.querySelectorAll('*');
+        var best = null, bestArea = 0;
+        for (var i = 0; i < els.length && i < 400; i++) {
+            var el = els[i], tag = el.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'NOSCRIPT') continue;
+            var r = el.getBoundingClientRect();
+            if (r.width < 160 || r.height < 60) continue;
+            if (r.width > vw * 0.97 || r.height > vh * 0.95) continue;
+            if (r.left < -2 || r.top < -2 || r.right > vw + 2 || r.bottom > vh + 2) continue;
+            var area = r.width * r.height;
+            if (area > bestArea) { bestArea = area; best = el; }
+        }
+        return best;
+    }
+
+    function cardBox(iframe) {
+        var ir = iframe.getBoundingClientRect();
+        var box = { left: ir.left, top: ir.top, width: ir.width, height: ir.height };
+        var doc = null;
+        try { doc = iframe.contentDocument; } catch (e) {}
+        if (!doc || !doc.body) return box;
+        var card = pickCard(doc);
+        if (!card) return box;
+        var cr = card.getBoundingClientRect();
+        if (cr.width < 80 || cr.height < 40) return box;
+        var iw = iframe.clientWidth || ir.width;
+        var ih = iframe.clientHeight || ir.height;
+        var sx = ir.width / iw, sy = ir.height / ih;
+        box.left = ir.left + cr.left * sx;
+        box.top = ir.top + cr.top * sy;
+        box.width = cr.width * sx;
+        box.height = cr.height * sy;
+        return box;
+    }
+
+    function hide() {
+        if (!frame.hidden) frame.hidden = true;
+    }
+
+    function sync() {
+        var iframes = findIframes();
+        if (!iframes.length) { hide(); return; }
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var anchor = iframes[iframes.length - 1];
+        var last = anchor.getBoundingClientRect();
+        var box;
+        if (iframes.length === 1 && last.width >= vw * 0.9 && last.height >= vh * 0.9) {
+            // 占满视口的 vignette：取里面那张广告卡片的矩形
+            box = cardBox(anchor);
+        } else {
+            // 右上角/角落的推送卡片：按 iframe 自身（多个则取并集）
+            var left = last.left, top = last.top, right = last.right, bottom = last.bottom;
+            for (var i = 0; i < iframes.length; i++) {
+                var r = iframes[i].getBoundingClientRect();
+                if (r.left < left) left = r.left;
+                if (r.top < top) top = r.top;
+                if (r.right > right) right = r.right;
+                if (r.bottom > bottom) bottom = r.bottom;
+            }
+            box = { left: left, top: top, width: right - left, height: bottom - top };
+        }
+        if (box.width < 40 || box.height < 20) { hide(); return; }
+
+        // 挂在 iframe 后面，和它同层叠上下文时盖在广告上面
+        if (anchor.parentNode && anchor.nextSibling !== frame) {
+            anchor.parentNode.insertBefore(frame, anchor.nextSibling);
+        }
+
+        var width = Math.min(vw - 4, Math.round(box.width + B * 2));
+        var left = Math.round(Math.max(2, Math.min(vw - width - 2, box.left - B)));
+        frame.hidden = false;
+        frame.style.width = width + 'px';
+        frame.style.left = left + 'px';
+        spacer.style.height = Math.round(box.height + B) + 'px';
+        foot.style.width = '';
+        foot.style.left = '';
+        foot.style.bottom = '';
+        frame.removeAttribute('data-pos');
+
+        var footH = foot.offsetHeight;
+        var top = Math.round(box.top - B);
+        var pos = 'below';
+        if (top + box.height + B + footH > vh) {
+            if (top - footH >= 0) {
+                pos = 'above';
+                top = Math.round(top - footH);
+            } else {
+                pos = 'stuck';
+                top = Math.max(0, top);
+            }
+        }
+        frame.setAttribute('data-pos', pos);
+        frame.style.top = top + 'px';
+        if (pos === 'stuck') {
+            foot.style.width = width + 'px';
+            foot.style.left = left + 'px';
+            foot.style.bottom = '8px';
+        }
+    }
+
+    var timer = null;
+    function schedule() {
+        if (timer) return;
+        timer = window.setTimeout(function () { timer = null; sync(); }, 120);
+    }
+    if (window.MutationObserver) {
+        new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    window.addEventListener('resize', sync);
+    window.setInterval(sync, 500);
+})();
+</script>
+
+
+</body>
+</html>

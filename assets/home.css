@@ -36,6 +36,30 @@
     .hero p { font-size: 14.5px; margin-top: 8px; max-width: 640px; }
 
     .home-main { padding: 26px; }
+    .cat-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .cat-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color .15s, background .15s, border-color .15s;
+    }
+    .cat-tab span { font-size: 11.5px; opacity: .75; }
+    .cat-tab:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+    .cat-tab.is-active {
+      color: var(--surface);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .cat-tab.is-active span { opacity: .85; }
     .search-wrap { position: relative; }
     .search-wrap input {
       width: 100%;
@@ -147,6 +171,29 @@
     .tool-card p { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.6; flex: 1; }
     .card-tag { font-size: 11px; color: var(--muted); margin-top: 12px; }
     .tool-card.soon { opacity: .5; cursor: default; }
+    /* 每个分类最多先展示 8 个，其余折叠，点按钮展开 */
+    .group:not(.expanded):not(.searching) .tool-card.is-extra { display: none; }
+    .group-more {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 14px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      background: var(--code-bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: color .15s, border-color .15s, background .15s;
+    }
+    .group-more:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .group.searching .group-more { display: none; }
     .empty { padding: 44px 0; text-align: center; color: var(--muted); font-size: 14px; }
 
     @media (max-width: 560px) {

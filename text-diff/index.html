@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>在线文本对比工具 - 逐行找出两段文字的差异 - 小兴365</title>
+<meta name="description" content="在线文本对比工具，粘贴两段代码、配置或文章，逐行找出新增、删除和相同的内容，并统计改动行数，纯前端本地计算，不上传任何文本，适合核对修改记录。">
+<meta name="author" content="小兴365">
+<link rel="canonical" href="https://xiaoxing365.top/text-diff/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="小兴365 工具站">
+<meta property="og:title" content="在线文本对比工具 - 逐行找出两段文字的差异 - 小兴365">
+<meta property="og:description" content="在线文本对比工具，粘贴两段代码、配置或文章，逐行找出新增、删除和相同的内容，并统计改动行数，纯前端本地计算，不上传任何文本，适合核对修改记录。">
+<meta property="og:url" content="https://xiaoxing365.top/text-diff/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="在线文本对比工具 - 逐行找出两段文字的差异 - 小兴365">
+<meta name="twitter:description" content="在线文本对比工具，粘贴两段代码、配置或文章，逐行找出新增、删除和相同的内容，并统计改动行数，纯前端本地计算，不上传任何文本，适合核对修改记录。">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "文本对比",
+  "url": "https://xiaoxing365.top/text-diff/",
+  "description": "在线文本对比工具，粘贴两段代码、配置或文章，逐行找出新增、删除和相同的内容，并统计改动行数，纯前端本地计算，不上传任何文本，适合核对修改记录。",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "zh-CN",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "小兴365 工具站",
+    "url": "https://xiaoxing365.top/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://xiaoxing365.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "文本对比",
+      "item": "https://xiaoxing365.top/text-diff/"
+    }
+  ]
+}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "对比是按行还是按字符？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "目前按行对比。只要一行里有一个字符不同，整行会被标成删除加新增，适合看配置和代码改了什么。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "文本会被上传吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不会，对比完全在浏览器里完成，页面没有后端接口。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "文本很长时为什么会提示太大？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "行数对比的计算量和两侧行数的乘积成正比，超过 400 万会明显变慢，工具会提示减少行数。"
+      }
+    }
+  ]
+}</script>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+<link rel="stylesheet" href="/assets/theme.css?v=20261223-beea76">
+<link rel="stylesheet" href="page.css?v=20261223-e63a0c">
+<script src="/assets/site-shared.js?v=20261223-0568d1" defer></script>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?62d85f0baf11c392f5276e7aba5823f1";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
+
+<script>(function(){var t=document.title;try{Object.defineProperty(document,'title',{get:function(){return t},set:function(){},configurable:true});}catch(e){}var el=document.querySelector('title');if(el&&window.MutationObserver){new MutationObserver(function(){if(el.textContent!==t)el.textContent=t;}).observe(el,{childList:true,characterData:true,subtree:true});}})();</script>
+<script>(function(s){s.dataset.zone='12553004',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script>(function(s){s.dataset.zone='12534084',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/">← 回首页</a>
+    <h1>文本对比</h1>
+    <p>逐行对比两段文本，标出新增、删除和未变的内容</p>
+  </header>
+<main>
+    <div class="diff-grid">
+      <div>
+        <label for="leftInput">原始文本</label>
+        <textarea id="leftInput" placeholder="粘贴修改前的文本" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <label for="rightInput">修改后文本</label>
+        <textarea id="rightInput" placeholder="粘贴修改后的文本" spellcheck="false"></textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="primary" id="diffBtn">对比</button>
+      <button type="button" class="secondary" id="swapBtn">交换两侧</button>
+      <button type="button" class="secondary" id="clearBtn">清空</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="output-block">
+      <div class="label-row">
+        <span class="label">对比结果</span>
+        <span class="badge" id="stats">—</span>
+        <button type="button" class="copy-btn" id="copyBtn">复制差异</button>
+      </div>
+      <div id="output" class="diff-output"><div class="diff-empty">粘贴两侧文本后点「对比」</div></div>
+    </div>
+    <p class="hint">绿色行是修改后新增的内容，红色行是原文中被删除的内容；灰色行两侧一致。</p>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var leftEl = $('leftInput'), rightEl = $('rightInput');
+  var statusEl = $('status'), outputEl = $('output'), statsEl = $('stats');
+
+  function toLines(text) {
+    var lines = String(text).replace(/\r\n?/g, '\n').split('\n');
+    if (lines.length && lines[lines.length - 1] === '') lines.pop();
+    return lines;
+  }
+
+  function diffLines(a, b) {
+    var m = a.length, n = b.length;
+    var w = n + 1;
+    var dp = new Int32Array((m + 1) * w);
+    for (var i = m - 1; i >= 0; i--) {
+      for (var j = n - 1; j >= 0; j--) {
+        dp[i * w + j] = a[i] === b[j]
+          ? dp[(i + 1) * w + (j + 1)] + 1
+          : Math.max(dp[(i + 1) * w + j], dp[i * w + (j + 1)]);
+      }
+    }
+    var ops = [];
+    var x = 0, y = 0;
+    while (x < m && y < n) {
+      if (a[x] === b[y]) {
+        ops.push({ type: 'same', text: a[x] });
+        x++; y++;
+      } else if (dp[(x + 1) * w + y] >= dp[x * w + (y + 1)]) {
+        ops.push({ type: 'del', text: a[x] });
+        x++;
+      } else {
+        ops.push({ type: 'add', text: b[y] });
+        y++;
+      }
+    }
+    while (x < m) { ops.push({ type: 'del', text: a[x++] }); }
+    while (y < n) { ops.push({ type: 'add', text: b[y++] }); }
+    return ops;
+  }
+
+  function render() {
+    statusEl.textContent = '';
+    var a = toLines(leftEl.value);
+    var b = toLines(rightEl.value);
+    if (a.length * b.length > 4000000) {
+      statusEl.textContent = '文本过大（行数乘积超过 400 万），请减少行数后再对比。';
+      return;
+    }
+    if (!a.length && !b.length) {
+      outputEl.innerHTML = '<div class="diff-empty">粘贴两侧文本后点「对比」</div>';
+      statsEl.textContent = '—';
+      return;
+    }
+    var ops = diffLines(a, b);
+    var added = 0, removed = 0, same = 0;
+    var frag = document.createDocumentFragment();
+    var plain = [];
+    ops.forEach(function (op) {
+      var row = document.createElement('div');
+      row.className = 'diff-line diff-' + op.type;
+      var sign = document.createElement('span');
+      sign.className = 'diff-sign';
+      sign.textContent = op.type === 'add' ? '+' : op.type === 'del' ? '-' : ' ';
+      var text = document.createElement('span');
+      text.className = 'diff-text';
+      text.textContent = op.text === '' ? ' ' : op.text;
+      row.appendChild(sign);
+      row.appendChild(text);
+      frag.appendChild(row);
+      if (op.type === 'add') { added++; plain.push('+ ' + op.text); }
+      else if (op.type === 'del') { removed++; plain.push('- ' + op.text); }
+      else { same++; plain.push('  ' + op.text); }
+    });
+    outputEl.innerHTML = '';
+    outputEl.appendChild(frag);
+    statsEl.textContent = '新增 ' + added + ' 行 · 删除 ' + removed + ' 行 · 相同 ' + same + ' 行';
+    outputEl.setAttribute('data-plain', plain.join('\n'));
+  }
+
+  $('diffBtn').addEventListener('click', render);
+
+  $('swapBtn').addEventListener('click', function () {
+    var t = leftEl.value;
+    leftEl.value = rightEl.value;
+    rightEl.value = t;
+    if (outputEl.querySelector('.diff-line')) render();
+  });
+
+  $('clearBtn').addEventListener('click', function () {
+    leftEl.value = '';
+    rightEl.value = '';
+    outputEl.innerHTML = '<div class="diff-empty">粘贴两侧文本后点「对比」</div>';
+    statsEl.textContent = '—';
+    statusEl.textContent = '';
+    leftEl.focus();
+  });
+
+  $('copyBtn').addEventListener('click', function () {
+    var btn = this;
+    var text = outputEl.getAttribute('data-plain') || '';
+    if (!text) return;
+    function done() {
+      btn.textContent = '已复制';
+      setTimeout(function () { btn.textContent = '复制差异'; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  });
+})();
+</script>
+
+<section class="tool-content card">
+  <h2>关于 文本对比</h2>
+  <p>改配置、对接口返回或者比较两版文章时，肉眼看很容易漏掉改动的行。这个工具按行对比两段文本，把新增和删除的行标出来，并给出改动统计，结果可以整段复制。</p>
+  <h2>怎么用</h2>
+  <ol>
+    <li>把原始文本粘到左侧，修改后的文本粘到右侧。</li>
+    <li>点「对比」，下方会按顺序列出相同、删除和新增的行。</li>
+    <li>看「改动统计」确认增删行数，需要留存时点「复制差异」。</li>
+  </ol>
+  <h2>常见问题</h2>
+  <h3>对比是按行还是按字符？</h3>
+  <p>目前按行对比。只要一行里有一个字符不同，整行会被标成删除加新增，适合看配置和代码改了什么。</p>
+  <h3>文本会被上传吗？</h3>
+  <p>不会，对比完全在浏览器里完成，页面没有后端接口。</p>
+  <h3>文本很长时为什么会提示太大？</h3>
+  <p>行数对比的计算量和两侧行数的乘积成正比，超过 400 万会明显变慢，工具会提示减少行数。</p>
+  <p class="updated">最后更新：2026-12-23</p>
+</section>
+
+<section class="related card">
+  <h2>相关工具</h2>
+  <div class="related-links">
+    <a href="/json-formatter/">JSON 格式化</a>
+    <a href="/html-entity/">HTML 实体编码解码</a>
+    <a href="/text-stats/">文本统计</a>
+    <a href="/json-convert/">JSON 转换</a>
+  </div>
+</section>
+
+  <footer>
+<div data-site-footer>工具由 <a href="https://xiaoxing365.com/">小兴365</a> 维护 · <a href="/">回首页</a></div>
+  </footer>
+</div>
+<!-- 弹窗广告弹出后，用渐变边框把广告卡片围起来，并在卡片下方附上说明 -->
+<div class="ad-vignette-frame" id="ad-vignette-frame" hidden>
+    <div class="ad-vignette-spacer"></div>
+    <div class="ad-vignette-foot">
+        <svg class="ad-vignette-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9.4" fill="none" stroke="#3d6bff" stroke-width="1.6"></circle>
+            <circle cx="12" cy="7.9" r="1.15" fill="#3d6bff"></circle>
+            <rect x="11.1" y="10.4" width="1.8" height="6.8" rx="0.9" fill="#3d6bff"></rect>
+        </svg>
+        <div class="ad-vignette-text">
+            <strong>广告 · 第三方内容</strong>
+            <span>第三方广告，与本站无关。点击广告右侧的 × 可关闭。</span>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    var frame = document.getElementById('ad-vignette-frame');
+    if (!frame) return;
+    var spacer = frame.querySelector('.ad-vignette-spacer');
+    var foot = frame.querySelector('.ad-vignette-foot');
+    var B = 2; // 渐变边框粗细
+
+    function isVisible(el) {
+        if (!el || el.nodeType !== 1 || !el.isConnected) return false;
+        var cs = window.getComputedStyle(el);
+        if (!cs || cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
+        return true;
+    }
+
+    // Monetag 的弹窗/推送都是 fixed 定位、z-index 拉满的 iframe：
+    // 可能是占满视口的 vignette（里面再套一张广告卡片），也可能是右上角的小卡片（InPush）
+    function isPopupIframe(el) {
+        if (el.tagName !== 'IFRAME' || !isVisible(el)) return false;
+        var cs = window.getComputedStyle(el);
+        if (cs.position !== 'fixed' || parseInt(cs.zIndex, 10) < 1000000) return false;
+        var r = el.getBoundingClientRect();
+        if (r.width < 100 || r.height < 20) return false;
+        return r.right > 0 && r.bottom > 0 && r.left < window.innerWidth && r.top < window.innerHeight;
+    }
+
+    function findIframes() {
+        var list = document.querySelectorAll('iframe');
+        var found = [];
+        for (var i = 0; i < list.length; i++) {
+            if (isPopupIframe(list[i])) found.push(list[i]);
+        }
+        return found;
+    }
+
+    // 在弹窗 iframe 内找真正的广告卡片
+    function pickCard(doc) {
+        var dialog = doc.querySelector('[role="dialog"]');
+        if (dialog) return dialog;
+        if (!doc.body) return null;
+        var vw = doc.documentElement.clientWidth || doc.body.clientWidth;
+        var vh = doc.documentElement.clientHeight || doc.body.clientHeight;
+        var els = doc.body.querySelectorAll('*');
+        var best = null, bestArea = 0;
+        for (var i = 0; i < els.length && i < 400; i++) {
+            var el = els[i], tag = el.tagName;
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'LINK' || tag === 'NOSCRIPT') continue;
+            var r = el.getBoundingClientRect();
+            if (r.width < 160 || r.height < 60) continue;
+            if (r.width > vw * 0.97 || r.height > vh * 0.95) continue;
+            if (r.left < -2 || r.top < -2 || r.right > vw + 2 || r.bottom > vh + 2) continue;
+            var area = r.width * r.height;
+            if (area > bestArea) { bestArea = area; best = el; }
+        }
+        return best;
+    }
+
+    function cardBox(iframe) {
+        var ir = iframe.getBoundingClientRect();
+        var box = { left: ir.left, top: ir.top, width: ir.width, height: ir.height };
+        var doc = null;
+        try { doc = iframe.contentDocument; } catch (e) {}
+        if (!doc || !doc.body) return box;
+        var card = pickCard(doc);
+        if (!card) return box;
+        var cr = card.getBoundingClientRect();
+        if (cr.width < 80 || cr.height < 40) return box;
+        var iw = iframe.clientWidth || ir.width;
+        var ih = iframe.clientHeight || ir.height;
+        var sx = ir.width / iw, sy = ir.height / ih;
+        box.left = ir.left + cr.left * sx;
+        box.top = ir.top + cr.top * sy;
+        box.width = cr.width * sx;
+        box.height = cr.height * sy;
+        return box;
+    }
+
+    function hide() {
+        if (!frame.hidden) frame.hidden = true;
+    }
+
+    function sync() {
+        var iframes = findIframes();
+        if (!iframes.length) { hide(); return; }
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var anchor = iframes[iframes.length - 1];
+        var last = anchor.getBoundingClientRect();
+        var box;
+        if (iframes.length === 1 && last.width >= vw * 0.9 && last.height >= vh * 0.9) {
+            // 占满视口的 vignette：取里面那张广告卡片的矩形
+            box = cardBox(anchor);
+        } else {
+            // 右上角/角落的推送卡片：按 iframe 自身（多个则取并集）
+            var left = last.left, top = last.top, right = last.right, bottom = last.bottom;
+            for (var i = 0; i < iframes.length; i++) {
+                var r = iframes[i].getBoundingClientRect();
+                if (r.left < left) left = r.left;
+                if (r.top < top) top = r.top;
+                if (r.right > right) right = r.right;
+                if (r.bottom > bottom) bottom = r.bottom;
+            }
+            box = { left: left, top: top, width: right - left, height: bottom - top };
+        }
+        if (box.width < 40 || box.height < 20) { hide(); return; }
+
+        // 挂在 iframe 后面，和它同层叠上下文时盖在广告上面
+        if (anchor.parentNode && anchor.nextSibling !== frame) {
+            anchor.parentNode.insertBefore(frame, anchor.nextSibling);
+        }
+
+        var width = Math.min(vw - 4, Math.round(box.width + B * 2));
+        var left = Math.round(Math.max(2, Math.min(vw - width - 2, box.left - B)));
+        frame.hidden = false;
+        frame.style.width = width + 'px';
+        frame.style.left = left + 'px';
+        spacer.style.height = Math.round(box.height + B) + 'px';
+        foot.style.width = '';
+        foot.style.left = '';
+        foot.style.bottom = '';
+        frame.removeAttribute('data-pos');
+
+        var footH = foot.offsetHeight;
+        var top = Math.round(box.top - B);
+        var pos = 'below';
+        if (top + box.height + B + footH > vh) {
+            if (top - footH >= 0) {
+                pos = 'above';
+                top = Math.round(top - footH);
+            } else {
+                pos = 'stuck';
+                top = Math.max(0, top);
+            }
+        }
+        frame.setAttribute('data-pos', pos);
+        frame.style.top = top + 'px';
+        if (pos === 'stuck') {
+            foot.style.width = width + 'px';
+            foot.style.left = left + 'px';
+            foot.style.bottom = '8px';
+        }
+    }
+
+    var timer = null;
+    function schedule() {
+        if (timer) return;
+        timer = window.setTimeout(function () { timer = null; sync(); }, 120);
+    }
+    if (window.MutationObserver) {
+        new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    window.addEventListener('resize', sync);
+    window.setInterval(sync, 500);
+})();
+</script>
+
+
+</body>
+</html>
