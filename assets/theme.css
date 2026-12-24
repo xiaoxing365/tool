@@ -251,99 +251,38 @@ pre {
   .grid-2, .preset-grid { grid-template-columns: 1fr; }
 }
 
-/* 弹窗广告弹出后，用渐变边框把广告卡片围起来，并在卡片下方附上说明 */
-.ad-vignette-frame {
+/* 广告弹出时右上角提示 */
+.ad-toast {
   position: fixed;
+  top: 12px;
+  right: 12px;
   z-index: 2147483647;
-  box-sizing: border-box;
-  pointer-events: none;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-}
-.ad-vignette-frame[hidden] { display: none !important; }
-/* 渐变描边（只画边框，中间透明，不挡广告点击） */
-.ad-vignette-frame::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  padding: 2px;
-  border-radius: 16px;
-  background: linear-gradient(100deg,
-    #ff7959, #ef50b6, #9475ff, #428bff, #5fe6e6, #f6b74b,
-    #ff7959, #ef50b6, #9475ff, #428bff, #5fe6e6, #f6b74b, #ff7959);
-  background-size: 200% 100%;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: ad-vignette-flow 12s linear infinite;
-  filter: drop-shadow(0 0 5px rgba(125, 130, 255, 0.35));
-  pointer-events: none;
-}
-@keyframes ad-vignette-flow {
-  from { background-position: 0% 50%; }
-  to { background-position: 100% 50%; }
-}
-.ad-vignette-spacer { width: 100%; }
-.ad-vignette-foot {
   display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  box-sizing: border-box;
-  margin: 0 2px 2px;
-  padding: 10px 12px 11px;
-  background: #fff;
-  border-radius: 0 0 14px 14px;
-  color: #2b2f36;
-  text-align: left;
-}
-.ad-vignette-icon {
-  flex: none;
-  display: block;
-  width: 20px;
-  height: 20px;
-  margin-top: 1px;
-}
-.ad-vignette-text {
-  min-width: 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-}
-.ad-vignette-text strong {
-  display: block;
-  margin-bottom: 3px;
-  color: #1e2329;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
   font-size: 15px;
-  font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.4;
+  color: #4b5563;
+  background: #fff;
+  border-radius: 10px;
+  border-left: 4px solid #ff4d6d;
+  box-shadow: 0 4px 16px rgba(16, 24, 40, .14);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  user-select: none;
 }
-.ad-vignette-text span {
-  display: block;
-  color: #7b8390;
+.ad-toast[hidden] { display: none !important; }
+.ad-toast-close {
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  font-size: 18px;
+  line-height: 1;
+  color: #9ca3af;
+  cursor: pointer;
 }
-/* 卡片下方放不下说明时，放到卡片上方 */
-.ad-vignette-frame[data-pos="above"] {
-  display: flex;
-  flex-direction: column-reverse;
-}
-.ad-vignette-frame[data-pos="above"] .ad-vignette-foot {
-  margin: 2px 2px 0;
-  border-radius: 14px 14px 0 0;
-}
-/* 上下都放不下时（小屏），说明条贴屏幕底部显示 */
-.ad-vignette-frame[data-pos="stuck"] .ad-vignette-foot {
-  position: fixed;
-  margin: 0;
-  border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-}
-@media (max-width: 767px) {
-  .ad-vignette-foot { gap: 7px; padding: 8px 10px 9px; }
-  .ad-vignette-text { font-size: 11.5px; }
-  .ad-vignette-text strong { font-size: 14px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ad-vignette-frame::before { animation: none; }
+.ad-toast-close:hover { color: #4b5563; }
+@media (max-width: 560px) {
+  .ad-toast { top: 8px; right: 8px; gap: 8px; padding: 7px 9px 7px 12px; font-size: 13px; }
+  .ad-toast-close { font-size: 16px; }
 }
